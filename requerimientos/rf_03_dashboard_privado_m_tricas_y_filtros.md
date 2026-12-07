@@ -1,0 +1,38 @@
+# RF-03: Dashboard Privado, Métricas y Filtros
+
+## 1. Descripción
+El panel privado del coleccionista debe listar todos sus ítems registrados (públicos y privados), mostrar métricas financieras calculadas y permitir filtrar y buscar objetos de forma ágil.
+
+## 2. Reglas de Negocio
+* **Aislamiento de Datos:** Un usuario solo puede visualizar en su dashboard los ítems asociados a su propio `user_id`.
+* **Cálculo de Métricas:**
+  * *Total de Ítems:* Conteo total de piezas en el inventario del usuario.
+  * *Inversión Total:* Suma aritmética exacta de los campos `cost_price` de todos sus ítems ($\sum \text{cost\_price}$).
+* **Filtrado y Búsqueda:** El sistema debe soportar filtrado por coincidencia exacta de `category` y búsqueda parcial (insensible a mayúsculas/minúsculas) por `name`.
+
+## 3. Especificación de API
+* **`GET /api/items`** *(Requiere `Authorization: Bearer <token>`)*
+  * *Query Params opcionales:* `?search={texto}&category={categoria}`
+  * *Respuestas:*
+    * `200 OK`:
+      ```json
+      {
+        "metrics": {
+          "total_items": 10,
+          "total_investment": 450.75
+        },
+        "items": [ ... ]
+      }
+      ```
+    * `401 Unauthorized`: Usuario no autenticado.
+
+## 4. Requisitos de Interfaz y Testabilidad (UI)
+* Ruta protegida: `/dashboard`. Si no hay sesión, redirige a `/login`.
+* Debe incluir un enlace o botón directo para abrir la vitrina pública del usuario (`/showcase/{username}`).
+* Atributos obligatorios:
+  * `data-testid="metric-total-items"`
+  * `data-testid="metric-total-investment"`
+  * `data-testid="filter-search-input"`
+  * `data-testid="filter-category-select"`
+  * `data-testid="btn-view-showcase"`
+  * `data-testid="private-item-card-{id}"`
