@@ -1,0 +1,74 @@
+# Resumen de casos funcionales
+
+| Historia | Criterio | Casos | Tipos | Riesgo |
+|----------|----------|-------|-------|--------|
+| HU-RF01-01 | CA-01 | TC-RF01-01-001 | Positivo | Alto |
+| HU-RF01-01 | CA-02 | TC-RF01-01-002 | Positivo | Alto |
+| HU-RF01-01 | CA-03 | Sin caso funcional | - | - |
+| HU-RF01-01 | CA-04 | TC-RF01-01-003, TC-RF01-01-004, TC-RF01-01-005, TC-RF01-01-006 | Límite, Negativo | Alto |
+| HU-RF01-01 | CA-05 | TC-RF01-01-008, TC-RF01-01-009 | Límite | Alto |
+| HU-RF01-01 | CA-06 | TC-RF01-01-011 | Negativo | Medio |
+| HU-RF01-01 | CA-07 | TC-RF01-01-014 | Negativo | Medio |
+| HU-RF01-01 | CA-08 | TC-RF01-01-015 | Negativo | Alto |
+| HU-RF01-01 | CA-09 | Sin caso funcional | - | - |
+| HU-RF01-01 | CA-10 | TC-RF01-01-001 | Positivo | Alto |
+| HU-RF01-01 | CA-11 | TC-RF01-01-015 | Negativo | Alto |
+| HU-RF01-01 | CA-12 | TC-RF01-01-007 | Positivo | Alto |
+| HU-RF01-01 | CA-13 | TC-RF01-01-004 | Límite | Medio |
+| HU-RF01-01 | CA-14 | TC-RF01-01-016 | Positivo | Alto |
+| HU-RF01-01 | CA-15 | TC-RF01-01-012, TC-RF01-01-013 | Límite | Medio |
+| HU-RF01-01 | CA-16 | TC-RF01-01-009, TC-RF01-01-010 | Límite, Negativo | Alto |
+| HU-RF01-01 | CA-17 | TC-RF01-01-018 | Positivo | Bajo |
+| HU-RF01-01 | CA-18 | TC-RF01-01-017 | Positivo | Medio |
+| HU-RF01-01 | CA-19 | TC-RF01-01-004, TC-RF01-01-009, TC-RF01-01-011, TC-RF01-01-014 | Límite, Negativo | Alto |
+| HU-RF01-01 | CA-20 | TC-RF01-01-019 | Negativo | Medio |
+| HU-RF01-01 | CA-21 | TC-RF01-01-020 | Negativo | Medio |
+| HU-RF01-01 | CA-22 | TC-RF01-01-021 | Negativo | Bajo |
+| HU-RF01-02 | CA-01 | TC-RF01-02-001 | Positivo | Alto |
+| HU-RF01-02 | CA-02 | TC-RF01-02-002 | Positivo | Alto |
+| HU-RF01-02 | CA-03 | TC-RF01-02-003 | Negativo | Alto |
+| HU-RF01-02 | CA-04 | TC-RF01-02-004 | Negativo | Medio |
+| HU-RF01-02 | CA-05 | TC-RF01-02-001, TC-RF01-02-008 | Positivo | Alto |
+| HU-RF01-02 | CA-06 | TC-RF01-02-003 | Negativo | Alto |
+| HU-RF01-02 | CA-07 | TC-RF01-02-009 | Positivo | Medio |
+| HU-RF01-02 | CA-08 | TC-RF01-02-011 | Positivo | Bajo |
+| HU-RF01-02 | CA-09 | TC-RF01-02-007 | Positivo | Medio |
+| HU-RF01-02 | CA-10 | TC-RF01-02-005 | Límite | Alto |
+| HU-RF01-02 | CA-11 | TC-RF01-02-006 | Límite | Alto |
+| HU-RF01-02 | CA-12 | TC-RF01-02-007 | Positivo | Medio |
+| HU-RF01-02 | CA-13 | TC-RF01-02-010 | Negativo | Alto |
+| HU-RF01-02 | CA-14 | TC-RF01-02-004 | Negativo | Medio |
+| HU-RF01-02 | CA-15 | TC-RF01-02-013 | Negativo | Medio |
+| HU-RF01-02 | CA-16 | TC-RF01-02-012 | Negativo | Medio |
+| HU-RF01-02 | CA-17 | TC-RF01-02-014 | Negativo | Bajo |
+| HU-RF01-03 | CA-01 | TC-RF01-03-001 | Positivo | Alto |
+| HU-RF01-03 | CA-02 | TC-RF01-03-002 | Negativo | Alto |
+| HU-RF01-03 | CA-03 | TC-RF01-03-003 | Negativo | Alto |
+
+## Totales
+
+- Casos: 38 (HU-RF01-01: 21, HU-RF01-02: 14, HU-RF01-03: 3)
+- Positivo: 13
+- Negativo: 17
+- Límite: 8
+
+## Pendientes
+
+### Escenarios `@pendiente`
+
+Ninguno.
+
+### Sin cobertura funcional
+
+- HU-RF01-01/CA-03: El hash de la contraseña no es observable desde la interfaz; se verifica con acceso a datos en las pruebas de API.
+- HU-RF01-01/CA-09: Los registros simultáneos no son reproducibles de forma determinista desde la interfaz; corresponde a las pruebas de API.
+
+### Cubierto solo en parte desde la interfaz
+
+- HU-RF01-01/CA-01 y CA-14: el cuerpo de la respuesta y el email guardado en minúsculas se verifican en las pruebas de API.
+- HU-RF01-01/CA-07 y HU-RF01-02/CA-04: la interfaz solo permite enviar campos vacíos; los campos ausentes se verifican en las pruebas de API.
+
+## Condiciones de ejecución
+
+- Requiere `POST /api/test/reset` (RF-06) y `ENV` igual a `development` o `test`.
+- Las pruebas del token requieren conocer el valor de `JWT_SECRET` del entorno.
