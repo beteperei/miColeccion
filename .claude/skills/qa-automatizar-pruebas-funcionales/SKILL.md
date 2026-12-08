@@ -51,6 +51,8 @@ Si la carpeta ya tiene código, extiéndelo y reutiliza sus Page Objects y fixtu
 
 ## 3. Ejecutar
 
+Si quien te invoca exige aprobación previa (agente `qa-automatizador`), detente aquí y espera el ok del usuario.
+
 1. Comprueba que la interfaz y `GET /api/health` respondan. Si no, levanta la app con `docker compose up --build` en `app/`. Si no es posible, entrega el código como **no ejecutado** con el motivo.
 2. Si faltan dependencias o navegadores, instálalos dentro del proyecto de pruebas e informa lo instalado.
 3. `POST /api/test/reset` borra todos los datos. Úsalo solo en local; contra otro host pide confirmación.

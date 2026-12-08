@@ -50,6 +50,8 @@ app/test/load/
 
 ## 3. Ejecutar
 
+Si quien te invoca exige aprobación previa (agente `qa-automatizador`), detente aquí y espera el ok del usuario.
+
 1. Ejecuta las pruebas solo contra un entorno local o de pruebas. Si `BASE_URL` apunta a otro host, pide confirmación: el reset borra los datos y la carga puede afectar a otros usuarios.
 2. Comprueba `GET /api/health`. Si no responde, levanta la app con `docker compose up --build` en `app/`.
 3. Usa k6 instalado o su imagen Docker `grafana/k6`. Si necesitas instalar algo en la máquina, pregunta antes. Si no puedes ejecutar, entrega los scripts como **no ejecutados** con el motivo.

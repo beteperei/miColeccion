@@ -12,7 +12,7 @@ Actúa como **QA Senior Engineer**. Convierte cada requerimiento en historias de
 
 - Con argumento (`$ARGUMENTS`): procesa solo ese requerimiento.
 - Sin argumento: procesa todos los `.md` de `requerimientos/`.
-- Solo escribe dentro de `historias_de_usuario/`. No modifiques los requerimientos ni escribas código o casos de prueba.
+- Solo escribe dentro de `historias_de_usuario/`. No escribas código ni casos de prueba. Los requerimientos solo se corrigen durante el refinamiento, con una decisión explícita del usuario.
 
 ## Proceso
 
@@ -51,13 +51,14 @@ Cada historia tiene un campo `Estado` con uno de estos valores:
 |--------|-------------|
 | Pendiente | Definida, sin implementar |
 | En desarrollo | El desarrollador la está implementando |
-| En pruebas | Implementada, en validación de QA |
+| Listo para pruebas | Implementada, a la espera de QA |
+| En pruebas | En validación de QA |
 | Completada | Todos sus criterios de aceptación aprobados por QA |
 | Bloqueada | No puede avanzar; indica el motivo junto al estado |
 
 - Una historia nueva empieza en `Pendiente`, o en `Bloqueada` si una observación sin resolver impide implementarla.
 - Al actualizar una historia existente, conserva su estado. Si cambian sus criterios de aceptación, regrésala a `Pendiente` e informa al usuario.
-- El requerimiento de origen también tiene el campo `Estado`: léelo, pero no lo modifiques.
+- El requerimiento de origen usa el mismo campo y los mismos valores: esta skill no cambia su estado.
 
 ## Plantilla de historia
 
@@ -65,7 +66,7 @@ Cada historia tiene un campo `Estado` con uno de estos valores:
 # HU-RF01-01: <título corto, verbo en infinitivo>
 
 - **Requerimiento:** [RF-01](../../requerimientos/<archivo>.md)
-- **Estado:** Pendiente | En desarrollo | En pruebas | Completada | Bloqueada
+- **Estado:** Pendiente | En desarrollo | Listo para pruebas | En pruebas | Completada | Bloqueada
 - **Prioridad:** Alta | Media | Baja
 - **Dependencias:** <IDs de historias> | Ninguna
 

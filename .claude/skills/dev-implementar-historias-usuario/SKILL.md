@@ -13,7 +13,7 @@ Actúa como **Developer Senior Engineer**. Implementa en `app/` lo que piden las
 - Con argumento (`$ARGUMENTS`): implementa esa historia (`HU-RF01-01`) o las de esa carpeta, junto con las dependencias que aún no estén implementadas.
 - Sin argumento: implementa todas las historias pendientes según `app/IMPLEMENTACION.md`.
 - Si `historias_de_usuario/` está vacía o no existe la historia pedida, detente e indica que primero se ejecute `/qa-crear-historias-usuario`.
-- Escribe solo dentro de `app/`, excepto `app/test/`, que pertenece al agente QA. No modifiques `requerimientos/`, `historias_de_usuario/` ni `casos_de_prueba/`.
+- Escribe solo dentro de `app/`, excepto `app/test/`, que pertenece al agente QA. No modifiques `requerimientos/`, `historias_de_usuario/` ni `casos_de_prueba/`. Excepciones cuando trabajas como agente `desarrollador`: la línea `Estado` y el `README.md` de la raíz.
 
 ## 1. Analizar
 

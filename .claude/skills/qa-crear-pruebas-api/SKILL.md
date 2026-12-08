@@ -55,6 +55,8 @@ Si un escenario necesita un entorno distinto (por ejemplo, `ENV=production`) o a
 
 ## 3. Ejecutar
 
+Si quien te invoca exige aprobación previa (agente `qa-automatizador`), detente aquí y espera el ok del usuario.
+
 1. Comprueba `GET /api/health`. Si la API no responde, levántala con `docker compose up --build` en `app/`. Si no es posible, entrega el código como **no ejecutado** e indica el motivo.
 2. `POST /api/test/reset` borra todos los usuarios, ítems e imágenes. Úsalo solo contra un entorno local de desarrollo o pruebas; si `BASE_URL` apunta a otro host, pide confirmación antes de ejecutar.
 3. Ejecuta sin paralelismo, porque el reset afecta a toda la base de datos. Genera el reporte con `--junitxml=reportes/resultados.xml` dentro de `app/test/api/`.
