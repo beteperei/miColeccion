@@ -1,0 +1,48 @@
+# Los valores por defecto son solo para desarrollo. Se reemplazan con un archivo .env (ver .env.example).
+name: micoleccion
+
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+
+  backend:
+    build: ./backend
+    environment:
+      ENV: ${ENV:-development}
+      # El backend rechaza este valor por defecto cuando ENV=production (ver backend/app/config.py).
+      JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-no-usar-en-produccion}
+      POSTGRES_USER: ${POSTGRES_USER:-micoleccion}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-micoleccion}
+      POSTGRES_DB: ${POSTGRES_DB:-micoleccion}
+      POSTGRES_HOST: db
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploads_data:/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-micoleccion}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-micoleccion}
+      POSTGRES_DB: ${POSTGRES_DB:-micoleccion}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      # -h 127.0.0.1: durante la inicializacion, PostgreSQL solo escucha por socket y aun no esta listo.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  db_data:
+  uploads_data:

@@ -1,7 +1,7 @@
 # HU-RNF01-03: Conservar los archivos subidos en un volumen
 
 - **Requerimiento:** [RNF-01](../../requerimientos/rnf_01_arquitectura_infraestructura_y_calidad.md)
-- **Estado:** Pendiente
+- **Estado:** Listo para pruebas
 - **Prioridad:** Media
 - **Dependencias:** HU-RNF01-01
 

@@ -2,7 +2,7 @@
 
 Aplicación web full-stack para gestionar inventarios de colecciones con vitrina pública, diseñada bajo *Design for Testability* para pruebas de UI, API, carga e IA.
 
-> **Estado del proyecto:** en definición. Los requerimientos, skills y agentes están listos; la aplicación aún no está implementada.
+> **Estado del proyecto:** en desarrollo. La base de la aplicación (RNF-01) está lista para pruebas; aún no hay funcionalidades de usuario.
 
 ## Funcionalidades previstas
 
@@ -16,7 +16,7 @@ Aplicación web full-stack para gestionar inventarios de colecciones con vitrina
 
 | ID | Requerimiento | Estado |
 |----|---------------|--------|
-| RNF-01 | [Arquitectura, infraestructura y calidad](requerimientos/rnf_01_arquitectura_infraestructura_y_calidad.md) | Pendiente |
+| RNF-01 | [Arquitectura, infraestructura y calidad](requerimientos/rnf_01_arquitectura_infraestructura_y_calidad.md) | Listo para pruebas |
 | RF-06 | [Endpoints de soporte para automatización QA](requerimientos/rf_06_endpoints_de_soporte_para_automatizaci_n_qa.md) | Pendiente |
 | RF-01 | [Registro y autenticación de usuarios](requerimientos/rf_01_registro_y_autenticaci_n_de_usuarios.md) | Pendiente |
 | RF-02 | [Creación de ítems y subida de imágenes](requerimientos/rf_02_creaci_n_de_tems_y_subida_de_im_genes.md) | Pendiente |
@@ -90,4 +90,8 @@ Una prueba fallida deja el requerimiento y las historias afectadas en `Bloqueada
 
 ## Requerimientos terminados
 
-Ninguno todavía. Al terminar cada requerimiento, el agente desarrollador lo registra aquí y documenta cómo ejecutarlo en `app/README.md`.
+| ID | Resumen |
+|----|---------|
+| RNF-01 | Frontend, backend y PostgreSQL 15 con `docker compose up --build` dentro de `app/`; documentación en `/docs` y archivos persistentes servidos en `/static`. Listo para pruebas. |
+
+Cómo ejecutar y probar la aplicación: [app/README.md](app/README.md).

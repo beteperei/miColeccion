@@ -1,7 +1,7 @@
 # HU-RNF01-01: Levantar la aplicación completa con un solo comando
 
 - **Requerimiento:** [RNF-01](../../requerimientos/rnf_01_arquitectura_infraestructura_y_calidad.md)
-- **Estado:** Pendiente
+- **Estado:** Listo para pruebas
 - **Prioridad:** Alta
 - **Dependencias:** Ninguna
 
