@@ -1,5 +1,7 @@
 # RF-06: Endpoints de Soporte para Automatización QA (Enablers)
 
+**Estado:** Pendiente
+
 ## 1. Descripción
 Para garantizar ejecuciones deterministas en suites E2E y facilitar la preparación de escenarios masivos para pruebas de carga e IA, el sistema debe exponer endpoints administrativos de control de datos en entornos no productivos.
 

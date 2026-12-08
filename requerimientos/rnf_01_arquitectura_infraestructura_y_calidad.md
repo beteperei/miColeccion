@@ -1,5 +1,7 @@
 # RNF-01: Arquitectura, Infraestructura y Estándares de Calidad
 
+**Estado:** Pendiente
+
 ## 1. Descripción
 Define las restricciones técnicas, de despliegue, rendimiento y testabilidad que debe cumplir la aplicación en su conjunto para servir como laboratorio de pruebas automatizadas.
 

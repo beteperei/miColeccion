@@ -1,5 +1,7 @@
 # RF-03: Dashboard Privado, Métricas y Filtros
 
+**Estado:** Pendiente
+
 ## 1. Descripción
 El panel privado del coleccionista debe listar todos sus ítems registrados (públicos y privados), mostrar métricas financieras calculadas y permitir filtrar y buscar objetos de forma ágil.
 

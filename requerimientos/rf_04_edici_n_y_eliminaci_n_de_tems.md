@@ -1,5 +1,7 @@
 # RF-04: Edición y Eliminación de Ítems
 
+**Estado:** Pendiente
+
 ## 1. Descripción
 El propietario de una colección debe poder actualizar los datos de sus figuras existentes (incluyendo su estado de privacidad y fotografía) o eliminarlas definitivamente de su inventario.
 
