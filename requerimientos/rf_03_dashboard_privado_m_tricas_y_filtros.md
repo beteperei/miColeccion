@@ -31,6 +31,7 @@ El panel privado del coleccionista debe listar todos sus ítems registrados (pú
 ## 4. Requisitos de Interfaz y Testabilidad (UI)
 * Ruta protegida: `/dashboard`. Si no hay sesión, redirige a `/login`.
 * Debe incluir un enlace o botón directo para abrir la vitrina pública del usuario (`/showcase/{username}`).
+* Diseño responsivo: `/dashboard` y sus modales se renderizan sin desbordamientos horizontales ni solapamiento de tarjetas en resoluciones Desktop (`1920x1080`) y Mobile (`375x812`), verificado en Chromium.
 * Atributos obligatorios:
   * `data-testid="metric-total-items"`
   * `data-testid="metric-total-investment"`

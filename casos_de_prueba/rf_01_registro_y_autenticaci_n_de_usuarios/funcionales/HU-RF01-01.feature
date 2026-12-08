@@ -494,3 +494,22 @@ Característica: Registrar una cuenta de coleccionista
       | email             | caso        |
       | ñandú@example.com | parte local |
       | ana@dominió.com   | dominio     |
+
+  # ID: TC-RF01-01-022
+  # Tipo: Positivo
+  # Técnica: EP
+  @TC-RF01-01-022 @CA-23 @happy-path @ui @regresion @riesgo-medio
+  Esquema del escenario: Mostrar el registro en <caso> sin desbordamiento horizontal
+    # Precondiciones
+    Dado que el visitante no tiene sesión
+    Y la ventana de Chromium mide <ancho> x <alto> píxeles
+    # Pasos
+    Cuando entra a "/register"
+    # Resultado esperado
+    Entonces el ancho desplazable del documento no supera el ancho visible
+
+    # Datos de entrada
+    Ejemplos:
+      | ancho | alto | caso    |
+      | 1920  | 1080 | desktop |
+      | 375   | 812  | móvil   |

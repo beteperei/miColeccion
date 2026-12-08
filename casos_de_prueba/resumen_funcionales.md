@@ -24,6 +24,7 @@
 | HU-RF01-01 | CA-20 | TC-RF01-01-019 | Negativo | Medio |
 | HU-RF01-01 | CA-21 | TC-RF01-01-020 | Negativo | Medio |
 | HU-RF01-01 | CA-22 | TC-RF01-01-021 | Negativo | Bajo |
+| HU-RF01-01 | CA-23 | TC-RF01-01-022 | Positivo | Medio |
 | HU-RF01-02 | CA-01 | TC-RF01-02-001 | Positivo | Alto |
 | HU-RF01-02 | CA-02 | TC-RF01-02-002 | Positivo | Alto |
 | HU-RF01-02 | CA-03 | TC-RF01-02-003 | Negativo | Alto |
@@ -41,15 +42,38 @@
 | HU-RF01-02 | CA-15 | TC-RF01-02-013 | Negativo | Medio |
 | HU-RF01-02 | CA-16 | TC-RF01-02-012 | Negativo | Medio |
 | HU-RF01-02 | CA-17 | TC-RF01-02-014 | Negativo | Bajo |
+| HU-RF01-02 | CA-18 | TC-RF01-02-015 | Positivo | Medio |
 | HU-RF01-03 | CA-01 | TC-RF01-03-001 | Positivo | Alto |
 | HU-RF01-03 | CA-02 | TC-RF01-03-002 | Negativo | Alto |
 | HU-RF01-03 | CA-03 | TC-RF01-03-003 | Negativo | Alto |
+| HU-RF01-03 | CA-04 | TC-RF01-03-004 | Positivo | Medio |
+| HU-RNF01-01 | CA-01 | Sin caso funcional | - | - |
+| HU-RNF01-01 | CA-02 | TC-RNF01-01-001 | Positivo | Alto |
+| HU-RNF01-01 | CA-03 | Sin caso funcional | - | - |
+| HU-RNF01-01 | CA-04 | Sin caso funcional | - | - |
+| HU-RNF01-01 | CA-05 | Sin caso funcional | - | - |
+| HU-RNF01-01 | CA-06 | Sin caso funcional | - | - |
+| HU-RNF01-01 | CA-07 | TC-RNF01-01-003 | Negativo | Medio |
+| HU-RNF01-01 | CA-08 | Sin caso funcional | - | - |
+| HU-RNF01-01 | CA-09 | TC-RNF01-01-002 | Positivo | Medio |
+| HU-RNF01-01 | CA-10 | Sin caso funcional | - | - |
+| HU-RNF01-01 | CA-11 | Sin caso funcional | - | - |
+| HU-RNF01-02 | CA-01 | TC-RNF01-02-001 | Positivo | Medio |
+| HU-RNF01-02 | CA-02 | Sin caso funcional | - | - |
+| HU-RNF01-02 | CA-03 | TC-RNF01-02-002 | Negativo | Alto |
+| HU-RNF01-03 | CA-01 | Sin caso funcional | - | - |
+| HU-RNF01-03 | CA-02 | TC-RNF01-03-001 | Positivo | Alto |
+| HU-RNF01-03 | CA-03 | TC-RNF01-03-002 | Positivo | Medio |
+| HU-RNF01-03 | CA-04 | TC-RNF01-03-003 | Negativo | Bajo |
+| HU-RNF01-03 | CA-05 | TC-RNF01-03-004 | Positivo | Medio |
 
 ## Totales
 
-- Casos: 38 (HU-RF01-01: 21, HU-RF01-02: 14, HU-RF01-03: 3)
-- Positivo: 13
-- Negativo: 17
+- Casos: 50
+  - RF-01: 41 (HU-RF01-01: 22, HU-RF01-02: 15, HU-RF01-03: 4)
+  - RNF-01: 9 (HU-RNF01-01: 3, HU-RNF01-02: 2, HU-RNF01-03: 4)
+- Positivo: 22
+- Negativo: 20
 - Límite: 8
 
 ## Pendientes
@@ -62,13 +86,20 @@ Ninguno.
 
 - HU-RF01-01/CA-03: El hash de la contraseña no es observable desde la interfaz; se verifica con acceso a datos en las pruebas de API.
 - HU-RF01-01/CA-09: Los registros simultáneos no son reproducibles de forma determinista desde la interfaz; corresponde a las pruebas de API.
+- HU-RNF01-01/CA-01, CA-03, CA-04, CA-05, CA-06, CA-08, CA-10 y CA-11: son comprobaciones de infraestructura (archivos, contenedores, registros, versiones y conexión a la base de datos) sin interfaz de usuario.
+- HU-RNF01-02/CA-02: comparar el documento OpenAPI con los endpoints implementados corresponde a las pruebas de API.
+- HU-RNF01-03/CA-01: el montaje del volumen y sus permisos no son observables desde la interfaz.
 
 ### Cubierto solo en parte desde la interfaz
 
 - HU-RF01-01/CA-01 y CA-14: el cuerpo de la respuesta y el email guardado en minúsculas se verifican en las pruebas de API.
 - HU-RF01-01/CA-07 y HU-RF01-02/CA-04: la interfaz solo permite enviar campos vacíos; los campos ausentes se verifican en las pruebas de API.
+- HU-RNF01-01/CA-07: solo se comprueba el borrado del archivo; el borrado de la base de datos no es observable desde la interfaz.
+- HU-RNF01-01/CA-09: solo se comprueba `/static`; la redirección de `/api` se verifica en las pruebas de API.
 
 ## Condiciones de ejecución
 
 - Requiere `POST /api/test/reset` (RF-06) y `ENV` igual a `development` o `test`.
 - Las pruebas del token requieren conocer el valor de `JWT_SECRET` del entorno.
+- Los casos de RNF-01 requieren Docker Compose y control del entorno: reiniciar contenedores, cambiar `ENV` y copiar archivos a `/uploads` (por ejemplo, con `docker compose cp`).
+- `TC-RNF01-01-001`, `TC-RNF01-01-003` y `TC-RNF01-03-004` borran volúmenes: ejecutarlos aislados de las demás pruebas.

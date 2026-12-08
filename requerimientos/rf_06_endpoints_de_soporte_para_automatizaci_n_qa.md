@@ -7,8 +7,9 @@ Para garantizar ejecuciones deterministas en suites E2E y facilitar la preparaci
 
 ## 2. Reglas de Negocio
 * **Control de Entorno:** Estos endpoints **solo** deben registrarse y estar disponibles cuando la variable de entorno `ENV` sea igual a `development` o `test`. En `production` deben devolver `404 Not Found`.
+* **Tablas:** RF-06 crea las tablas `users` e `items`, con los campos que definen RF-01 y RF-02.
 * **Limpieza Determinista (`reset`):** Debe truncar las tablas `items` y `users` (reiniciando secuencias de IDs) y eliminar archivos subidos en `/uploads` (conservando `placeholder.png`).
-* **Poblado Masivo (`seed`):** Debe crear un usuario de prueba predecible e insertar $N$ ítems válidos en lote (*bulk insert*) para medir tiempos de respuesta bajo volumen de datos. El email del usuario de prueba es `{username}@example.com`.
+* **Poblado Masivo (`seed`):** Debe crear un usuario de prueba predecible e insertar $N$ ítems válidos en lote (*bulk insert*) para medir tiempos de respuesta bajo volumen de datos. El email del usuario de prueba es `{username}@example.com`. Los ítems creados son públicos (`is_public = true`) y usan la imagen placeholder.
 
 ## 3. Especificación de API
 * **`POST /api/test/reset`**

@@ -36,8 +36,14 @@ El sistema debe proveer una vista pública tipo galería accesible mediante URL 
 ## 4. Requisitos de Interfaz y Testabilidad (UI)
 * Ruta pública: `/showcase/{username}`.
 * Diseño en cuadrícula responsiva (Grid) optimizada para visualizar fotografías.
+* Diseño responsivo: `/showcase/{username}` se renderiza sin desbordamientos horizontales ni solapamiento de tarjetas en resoluciones Desktop (`1920x1080`) y Mobile (`375x812`), verificado en Chromium.
 * Atributos obligatorios:
   * `data-testid="showcase-header-username"`
   * `data-testid="showcase-item-card-{id}"`
   * `data-testid="showcase-empty-state"` (cuando el usuario existe pero tiene 0 ítems públicos)
   * `data-testid="showcase-not-found"` (cuando el usuario no existe)
+
+## 5. Rendimiento
+* **Latencia API:** `GET /api/showcase/{username}?page=1&limit=100`, para un usuario con 100 ítems públicos con la imagen placeholder, debe responder en `< 300ms` (percentil 95) con menos del 1% de errores.
+* **Perfil de carga:** subida de 30 s hasta 50 usuarios virtuales concurrentes, 2 minutos sostenidos y bajada de 10 s, con 1 s de pausa entre peticiones de cada usuario.
+* **Entorno de medición:** equipo local, con la aplicación en Docker y `ENV=test`.

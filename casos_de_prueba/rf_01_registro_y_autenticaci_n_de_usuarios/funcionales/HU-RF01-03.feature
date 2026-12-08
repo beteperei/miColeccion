@@ -60,3 +60,23 @@ Característica: Cerrar sesión
       | no tiene la clave "access_token"                               | sin token |
       | tiene en "access_token" un JWT con "exp" 1 minuto en el pasado | vencido   |
       | tiene en "access_token" el texto "no-es-un-jwt"                | ilegible  |
+
+  # ID: TC-RF01-03-004
+  # Tipo: Positivo
+  # Técnica: EP
+  @TC-RF01-03-004 @CA-04 @happy-path @ui @regresion @riesgo-medio
+  Esquema del escenario: Mostrar el dashboard provisional en <caso> sin desbordamiento horizontal
+    # Precondiciones
+    Dado que existe el usuario "ana_01" con email "ana@example.com" y contraseña "Clave123"
+    Y "ana_01" inició sesión
+    Y la ventana de Chromium mide <ancho> x <alto> píxeles
+    # Pasos
+    Cuando entra a "/dashboard"
+    # Resultado esperado
+    Entonces el ancho desplazable del documento no supera el ancho visible
+
+    # Datos de entrada
+    Ejemplos:
+      | ancho | alto | caso    |
+      | 1920  | 1080 | desktop |
+      | 375   | 812  | móvil   |

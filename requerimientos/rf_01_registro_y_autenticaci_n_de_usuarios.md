@@ -35,6 +35,7 @@ El sistema debe permitir que nuevos coleccionistas se registren mediante credenc
 * Validación y errores: solo valida el backend. `auth-error-msg` muestra en español el `detail` en las respuestas `400` y `401`, y "Revisa el campo <nombre del campo>" en las `422`, con el nombre en español ("nombre de usuario", "email" o "contraseña"). Si hay varios campos inválidos, se muestra solo el primero según el orden del formulario.
 * Envío en curso: `auth-submit-btn` queda deshabilitado mientras se espera la respuesta, de modo que se envía una sola solicitud.
 * Fallo del servidor: ante un error `500` o sin conexión, `auth-error-msg` muestra "No se pudo completar la solicitud. Inténtalo de nuevo", el usuario permanece en la pantalla y conserva lo escrito.
+* Diseño responsivo: `/login`, `/register` y `/dashboard` se renderizan sin desbordamientos horizontales en resoluciones Desktop (`1920x1080`) y Mobile (`375x812`), verificado en Chromium.
 * Atributos obligatorios:
   * `data-testid="auth-username-input"`
   * `data-testid="auth-email-input"`
