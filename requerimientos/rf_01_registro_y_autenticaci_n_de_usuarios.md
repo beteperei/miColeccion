@@ -1,6 +1,6 @@
 # RF-01: Registro y Autenticación de Usuarios
 
-**Estado:** Pendiente
+**Estado:** Listo para pruebas
 
 ## 1. Descripción
 El sistema debe permitir que nuevos coleccionistas se registren mediante credenciales únicas e inicien sesión para obtener un token de acceso (JWT) que proteja su inventario privado.

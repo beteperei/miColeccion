@@ -5,8 +5,9 @@
 | ID | Requerimiento | Estado | Historias |
 |----|---------------|--------|-----------|
 | RNF-01 | Arquitectura, infraestructura y calidad | Listo para pruebas | HU-RNF01-01, HU-RNF01-02, HU-RNF01-03 |
+| RF-01 | Registro y autenticación de usuarios | Listo para pruebas | HU-RF01-01, HU-RF01-02, HU-RF01-03 |
 
-Todavía no hay funcionalidades de usuario ni endpoints bajo `/api`: llegan con RF-06 y los siguientes. El detalle de la implementación está en [IMPLEMENTACION.md](IMPLEMENTACION.md).
+Los endpoints de soporte para QA (`/api/test/reset`, `/api/test/seed` y `/api/health`) llegan con RF-06. El detalle de la implementación está en [IMPLEMENTACION.md](IMPLEMENTACION.md).
 
 ## Requisitos
 
@@ -27,6 +28,8 @@ docker compose down -v           # detener y BORRAR la base de datos y /uploads
 | Servicio | URL |
 |----------|-----|
 | Frontend | http://localhost:5173/ |
+| Registro | http://localhost:5173/register |
+| Inicio de sesión | http://localhost:5173/login |
 | Documentación de la API | http://localhost:8000/docs |
 | Archivos de `/uploads` | http://localhost:5173/static/placeholder.png |
 | PostgreSQL 15 | `localhost:5432`, base, usuario y contraseña `micoleccion` |
@@ -47,13 +50,27 @@ Ejemplo en modo producción, donde `/docs` y `/openapi.json` devuelven `404`:
 ENV=production JWT_SECRET="$(openssl rand -hex 32)" docker compose up --build
 ```
 
+## Cuenta de usuario
+
+| Endpoint | Cuerpo JSON | Respuestas |
+|----------|-------------|------------|
+| `POST /api/auth/register` | `username`, `email`, `password` | `201`, `400` (duplicado), `422` |
+| `POST /api/auth/login` | `email`, `password` | `200`, `401`, `422` |
+
+```bash
+curl -i http://localhost:8000/api/auth/register -H 'Content-Type: application/json' \
+  -d '{"username":"ana_01","email":"ana@example.com","password":"Clave123"}'
+```
+
+Tras registrarse o iniciar sesión se llega a `/dashboard`, provisional hasta RF-03, con el botón de cierre de sesión. El token (24 horas) se guarda en `localStorage` con la clave `access_token`.
+
 ## Pruebas del backend
 
 ```bash
 docker compose run --rm --build backend pytest
 ```
 
-Usan el PostgreSQL de Compose y una carpeta temporal en lugar de `/uploads`.
+Usan el PostgreSQL de Compose con una base aparte (`micoleccion_test`) y una carpeta temporal en lugar de `/uploads`.
 
 ## Ayudas para QA
 
@@ -61,6 +78,8 @@ Usan el PostgreSQL de Compose y una carpeta temporal en lugar de `/uploads`.
 docker compose cp foto.png backend:/uploads/foto.png   # el archivo debe tener permiso de lectura (chmod 644)
 docker compose exec backend ls -l /uploads
 docker compose logs backend
+docker compose exec db psql -U micoleccion -c 'select id, username, email from users'
+docker compose exec db psql -U micoleccion -c 'truncate users restart identity'   # limpiar hasta que exista RF-06
 ```
 
 Para comprobar que el backend no arranca con una base de datos que nunca está saludable (HU-RNF01-01, CA-04), crea fuera del repositorio un archivo `db-unhealthy.yml`:

@@ -4,10 +4,14 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.orm import sessionmaker
 
+from app.auth.router import router as auth_router
 from app.config import Settings, load_settings
 from app.database import build_engine, create_tables
+from app.errors import validation_error_handler
 from app.storage import prepare_uploads
 
 logger = logging.getLogger("uvicorn.error")
@@ -32,6 +36,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url=None if settings.is_production else "/openapi.json",
         redoc_url=None,
     )
+    app.state.settings = settings
+    app.state.sessions = sessionmaker(engine, expire_on_commit=False)
+    app.add_exception_handler(RequestValidationError, validation_error_handler)
+    app.include_router(auth_router)
     # La carpeta se crea en el arranque (lifespan), por eso check_dir=False.
     app.mount(
         "/static",
