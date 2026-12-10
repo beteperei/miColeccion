@@ -1,0 +1,5 @@
+node_modules/
+.env
+reportes/*
+!reportes/.gitkeep
+!reportes/resumen.md

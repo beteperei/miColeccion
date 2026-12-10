@@ -1,0 +1,13 @@
+{
+  "name": "micoleccion-functional-tests",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}
