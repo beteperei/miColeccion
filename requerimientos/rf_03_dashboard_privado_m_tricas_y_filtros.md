@@ -8,8 +8,8 @@ El panel privado del coleccionista debe listar todos sus ítems registrados (pú
 ## 2. Reglas de Negocio
 * **Aislamiento de Datos:** Un usuario solo puede visualizar en su dashboard los ítems asociados a su propio `user_id`.
 * **Cálculo de Métricas:**
-  * *Total de Ítems:* Conteo total de piezas en el inventario del usuario.
-  * *Inversión Total:* Suma aritmética exacta de los campos `cost_price` de todos sus ítems ($\sum \text{cost\_price}$).
+  * *Total de Ítems:* Total de piezas en el inventario del usuario: suma de `quantity` de todos sus ítems ($\sum \text{quantity}$).
+  * *Inversión Total:* Suma aritmética exacta de `cost_price` (precio por unidad) multiplicado por `quantity` de todos sus ítems ($\sum \text{cost\_price} \times \text{quantity}$).
 * **Filtrado y Búsqueda:** El sistema debe soportar filtrado por coincidencia exacta de `category` y búsqueda parcial (insensible a mayúsculas/minúsculas) por `name`.
 
 ## 3. Especificación de API

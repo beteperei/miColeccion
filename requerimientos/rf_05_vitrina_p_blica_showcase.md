@@ -9,6 +9,7 @@ El sistema debe proveer una vista pública tipo galería accesible mediante URL 
 * **Acceso Anónimo:** No requiere cabecera `Authorization` ni cuenta registrada para visualizarse.
 * **Filtro de Privacidad:** Solo se deben consultar y renderizar los ítems del usuario especificado que tengan `is_public == true`.
 * **Ocultamiento Estricto de Costos:** El campo `cost_price` es información confidencial del dueño. **Nunca** debe incluirse en el esquema de respuesta JSON de este endpoint ni renderizarse en el HTML de la vitrina.
+* **Cantidad:** El dueño configura con un interruptor (`show_quantity`), que aplica a todos sus ítems, si la cantidad (`quantity`) se muestra en la vitrina. Por defecto es `true`. El interruptor está en la configuración al publicar o editar la vitrina (pantalla, endpoint, campo de la respuesta y `data-testid` se definen al refinar este requerimiento).
 * **Paginación:** Debe soportar paginación mediante parámetros `page` y `limit` para mantener un rendimiento óptimo cuando una vitrina tenga cientos de figuras.
 
 ## 3. Especificación de API

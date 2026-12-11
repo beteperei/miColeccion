@@ -47,6 +47,51 @@
 | HU-RF01-03 | CA-02 | TC-RF01-03-002 | Negativo | Alto |
 | HU-RF01-03 | CA-03 | TC-RF01-03-003 | Negativo | Alto |
 | HU-RF01-03 | CA-04 | TC-RF01-03-004 | Positivo | Medio |
+| HU-RF02-01 | CA-01 | TC-RF02-01-001, TC-RF02-01-006 | Positivo | Alto |
+| HU-RF02-01 | CA-02 | TC-RF02-01-002 | Positivo | Alto |
+| HU-RF02-01 | CA-03 | TC-RF02-01-003, TC-RF02-01-004 | Límite | Medio |
+| HU-RF02-01 | CA-04 | TC-RF02-01-004, TC-RF02-01-008, TC-RF02-01-011 | Límite, Negativo | Alto |
+| HU-RF02-01 | CA-05 | TC-RF02-01-009, TC-RF02-01-010, TC-RF02-01-011 | Límite, Negativo | Alto |
+| HU-RF02-01 | CA-06 | TC-RF02-03-006 | Negativo | Alto |
+| HU-RF02-01 | CA-07 | TC-RF02-01-012 | Límite | Alto |
+| HU-RF02-01 | CA-08 | TC-RF02-01-007 | Positivo | Medio |
+| HU-RF02-01 | CA-09 | Sin caso funcional | - | - |
+| HU-RF02-01 | CA-10 | TC-RF02-01-005 | Positivo | Medio |
+| HU-RF02-01 | CA-11 | TC-RF02-01-004 | Límite | Medio |
+| HU-RF02-01 | CA-12 | TC-RF02-01-016, TC-RF02-01-017 | Límite | Medio |
+| HU-RF02-01 | CA-13 | TC-RF02-01-018 | Positivo | Bajo |
+| HU-RF02-01 | CA-14 | Sin caso funcional | - | - |
+| HU-RF02-01 | CA-15 | TC-RF02-01-019 | Positivo | Medio |
+| HU-RF02-01 | CA-16 | TC-RF02-03-006 | Negativo | Alto |
+| HU-RF02-01 | CA-17 | TC-RF02-01-013, TC-RF02-01-014 | Límite | Alto |
+| HU-RF02-01 | CA-18 | TC-RF02-01-015 | Límite | Alto |
+| HU-RF02-01 | CA-19 | TC-RF02-01-020 | Límite | Alto |
+| HU-RF02-01 | CA-20 | TC-RF02-01-021 | Positivo | Medio |
+| HU-RF02-02 | CA-01 | TC-RF02-02-001 | Positivo | Alto |
+| HU-RF02-02 | CA-02 | TC-RF02-02-002 | Positivo | Alto |
+| HU-RF02-02 | CA-03 | TC-RF02-02-003 | Positivo | Medio |
+| HU-RF02-02 | CA-04 | TC-RF02-02-004 | Negativo | Alto |
+| HU-RF02-02 | CA-05 | TC-RF02-02-005, TC-RF02-02-006 | Límite | Alto |
+| HU-RF02-02 | CA-06 | TC-RF02-02-009 | Negativo | Alto |
+| HU-RF02-02 | CA-07 | TC-RF02-02-008 | Límite | Medio |
+| HU-RF02-02 | CA-08 | TC-RF02-02-007 | Negativo | Alto |
+| HU-RF02-02 | CA-09 | TC-RF02-02-006 | Límite | Alto |
+| HU-RF02-02 | CA-10 | TC-RF02-02-009 | Negativo | Alto |
+| HU-RF02-02 | CA-11 | TC-RF02-02-010 | Positivo | Medio |
+| HU-RF02-02 | CA-12 | TC-RF02-02-011 | Positivo | Alto |
+| HU-RF02-03 | CA-01 | TC-RF02-03-001 | Positivo | Medio |
+| HU-RF02-03 | CA-02 | TC-RF02-03-002 | Positivo | Alto |
+| HU-RF02-03 | CA-03 | TC-RF02-03-003 | Positivo | Alto |
+| HU-RF02-03 | CA-04 | TC-RF02-03-004 | Negativo | Medio |
+| HU-RF02-03 | CA-05 | TC-RF02-03-005 | Negativo | Alto |
+| HU-RF02-03 | CA-06 | TC-RF02-03-006 | Negativo | Alto |
+| HU-RF02-03 | CA-07 | TC-RF02-03-007 | Positivo | Medio |
+| HU-RF02-03 | CA-08 | TC-RF02-03-008 | Positivo | Medio |
+| HU-RF02-03 | CA-09 | TC-RF02-02-004, TC-RF02-02-006, TC-RF02-03-009 | Negativo, Límite, Positivo | Alto |
+| HU-RF02-03 | CA-10 | TC-RF02-03-010 | Negativo | Medio |
+| HU-RF02-03 | CA-11 | TC-RF02-03-011 | Negativo | Medio |
+| HU-RF02-03 | CA-12 | TC-RF02-01-015 | Límite | Alto |
+| HU-RF02-03 | CA-13 | TC-RF02-01-020 | Límite | Alto |
 | HU-RNF01-01 | CA-01 | Sin caso funcional | - | - |
 | HU-RNF01-01 | CA-02 | TC-RNF01-01-001 | Positivo | Alto |
 | HU-RNF01-01 | CA-03 | Sin caso funcional | - | - |
@@ -69,12 +114,13 @@
 
 ## Totales
 
-- Casos: 50
+- Casos: 93
+  - RF-02: 43 (HU-RF02-01: 21, HU-RF02-02: 11, HU-RF02-03: 11)
   - RF-01: 41 (HU-RF01-01: 22, HU-RF01-02: 15, HU-RF01-03: 4)
   - RNF-01: 9 (HU-RNF01-01: 3, HU-RNF01-02: 2, HU-RNF01-03: 4)
-- Positivo: 22
-- Negativo: 20
-- Límite: 8
+- Positivo: 41
+- Negativo: 30
+- Límite: 22
 
 ## Pendientes
 
@@ -84,6 +130,7 @@ Ninguno.
 
 ### Sin cobertura funcional
 
+- HU-RF02-01/CA-09 y CA-14: el formulario no permite enviar una categoría fuera de la lista ni otros valores de `is_public`; corresponde a las pruebas de API.
 - HU-RF01-01/CA-03: El hash de la contraseña no es observable desde la interfaz; se verifica con acceso a datos en las pruebas de API.
 - HU-RF01-01/CA-09: Los registros simultáneos no son reproducibles de forma determinista desde la interfaz; corresponde a las pruebas de API.
 - HU-RNF01-01/CA-01, CA-03, CA-04, CA-05, CA-06, CA-08, CA-10 y CA-11: son comprobaciones de infraestructura (archivos, contenedores, registros, versiones y conexión a la base de datos) sin interfaz de usuario.
@@ -92,6 +139,9 @@ Ninguno.
 
 ### Cubierto solo en parte desde la interfaz
 
+- HU-RF02-01/CA-01: la persistencia y el `user_id` del ítem se verifican en las pruebas de API; la interfaz no lista ítems hasta RF-03.
+- HU-RF02-01/CA-04: la interfaz solo permite enviar campos vacíos; los campos ausentes se verifican en las pruebas de API.
+- HU-RF02-01/CA-06: el cuerpo del `401` se verifica en las pruebas de API.
 - HU-RF01-01/CA-01 y CA-14: el cuerpo de la respuesta y el email guardado en minúsculas se verifican en las pruebas de API.
 - HU-RF01-01/CA-07 y HU-RF01-02/CA-04: la interfaz solo permite enviar campos vacíos; los campos ausentes se verifican en las pruebas de API.
 - HU-RNF01-01/CA-07: solo se comprueba el borrado del archivo; el borrado de la base de datos no es observable desde la interfaz.
@@ -103,3 +153,5 @@ Ninguno.
 - Las pruebas del token requieren conocer el valor de `JWT_SECRET` del entorno.
 - Los casos de RNF-01 requieren Docker Compose y control del entorno: reiniciar contenedores, cambiar `ENV` y copiar archivos a `/uploads` (por ejemplo, con `docker compose cp`).
 - `TC-RNF01-01-001`, `TC-RNF01-01-003` y `TC-RNF01-03-004` borran volúmenes: ejecutarlos aislados de las demás pruebas.
+- Los casos de RF-02 que comprueban `/uploads` requieren acceso al contenedor `backend`.
+- RF-02 requiere archivos de prueba JPEG, PNG, WebP y GIF reales, PNG de 5242879, 5242880, 5242881 y 20971520 bytes y un JPEG con EXIF GPS.

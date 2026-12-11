@@ -6,32 +6,55 @@
 Un usuario autenticado debe poder registrar nuevos objetos en su colección personal, especificando sus metadatos, precio de costo, visibilidad y adjuntando opcionalmente una fotografía.
 
 ## 2. Reglas de Negocio
-* **Campos Obligatorios:** `name` (2 a 100 caracteres), `category` (ej. *Figuras*, *Cómics*, *Cartas*, *Videojuegos*, *Otros*) y `cost_price`.
-* **Validación de Precio:** `cost_price` debe ser un número decimal con hasta 2 decimales y mayor o igual a `0.00`. No se permiten valores negativos.
-* **Visibilidad:** El campo booleano `is_public` determina si el objeto aparecerá en la vitrina pública. Por defecto es `false`.
+* **Campos Obligatorios:** `name`, `category` y `cost_price`.
+* **Nombre:** El sistema quita los espacios de los extremos de `name` antes de validarlo y guardarlo. El valor resultante tiene entre 2 y 100 caracteres y admite cualquier carácter; un valor de solo espacios es inválido.
+* **Categoría:** `category` es una lista cerrada con los valores exactos *Figuras*, *Cómics*, *Cartas*, *Videojuegos* y *Otros* (con mayúscula y tilde). Cualquier otro valor es inválido.
+* **Descripción:** `description` es opcional, con un máximo de 500 caracteres. Se quitan los espacios de los extremos; si no se envía o queda vacía, se guarda `null`.
+* **Validación de Precio:** `cost_price` se escribe solo con dígitos y punto decimal opcional (`.5` y `5.` son válidos y valen `0.50` y `5.00`); los espacios de los extremos se quitan. Va entre `0.00` y `99999999.99`. No se permiten valores negativos, coma decimal, notación científica, `NaN` ni `Infinity`. El máximo se comprueba sobre el valor enviado (`99999999.991` es inválido). Un valor con más de 2 decimales se redondea a 2 decimales y el punto medio sube (`10.999` se guarda como `11.00` y `10.005` como `10.01`). `cost_price` es el precio por unidad.
+* **Cantidad:** `quantity` es un entero entre 1 y 9999, opcional, con valor 1 por defecto; si no se envía o se envía vacío, vale 1. El 0, los negativos, los decimales y el texto son inválidos.
+* **Cantidad en la vitrina:** El usuario configura, con una sola opción para todos sus ítems, si la cantidad se muestra en la vitrina pública; por defecto se muestra. La opción se cambia en la configuración de la vitrina (RF-05), no en el formulario del ítem.
+* **Visibilidad:** El campo booleano `is_public` determina si el objeto aparecerá en la vitrina pública. Solo admite los textos `true` o `false`; si se omite es `false`.
+* **Duplicados:** Un usuario puede tener varios ítems con el mismo nombre.
 * **Gestión de Archivos:**
-  * La imagen es opcional. Si no se envía, el sistema asignará `/static/placeholder.png`.
-  * Formatos permitidos: `.jpg`, `.jpeg`, `.png`, `.webp`.
-  * Peso máximo permitido: **5 MB**.
+  * La imagen es opcional. Si no se envía, o si el archivo tiene 0 bytes, el sistema asigna `/static/placeholder.png`.
+  * Formatos permitidos: `.jpg`, `.jpeg`, `.png`, `.webp`, sin distinguir mayúsculas en la extensión. El contenido debe ser realmente JPEG, PNG o WebP y coincidir con la extensión.
+  * Peso máximo permitido: **5 MB** (5 242 880 bytes, incluido), tanto por la API como desde la interfaz.
   * Los archivos válidos se guardan en el volumen local `/uploads` con un nombre único generado (ej. UUID) para evitar colisiones.
+  * El archivo se guarda tal como llega, sin eliminar sus metadatos EXIF.
+  * Una solicitud rechazada no crea el ítem ni guarda archivos.
+* **Riesgos aceptados:**
+  * `/static/<archivo>` entrega las imágenes sin autenticación, también las de ítems privados; la protección es el nombre UUID.
+  * Los metadatos EXIF, incluida la ubicación GPS, se conservan y quedan visibles para quien descargue la imagen.
 
 ## 3. Especificación de API
 * **`POST /api/items`** *(Requiere `Authorization: Bearer <token>`)*
-  * *Entrada (`multipart/form-data`):* `name`, `category`, `description` (opcional), `cost_price`, `is_public`, `image` (archivo opcional).
+  * *Entrada (`multipart/form-data`):* `name`, `category`, `description` (opcional), `cost_price`, `quantity` (opcional), `is_public`, `image` (archivo opcional).
   * *Respuestas:*
-    * `201 Created`: Objeto JSON del ítem creado incluyendo `image_url`.
-    * `400 Bad Request`: Extensión de imagen no soportada o archivo mayor a 5 MB.
-    * `401 Unauthorized`: Token ausente o inválido.
-    * `422 Unprocessable Entity`: Campos obligatorios faltantes o `cost_price < 0`.
+    * `201 Created`: `{id, name, category, description, cost_price, quantity, is_public, image_url, created_at}`. `cost_price` y `quantity` son números JSON e `image_url` una ruta relativa `/static/<uuid>.<ext>` (o `/static/placeholder.png`).
+    * `400 Bad Request`: `{"detail": "Formato de imagen no soportado"}` (extensión no permitida o contenido que no coincide) o `{"detail": "La imagen supera el máximo de 5 MB"}`.
+    * `401 Unauthorized`: `{"detail": "No autenticado"}` con token ausente, ilegible, con firma inválida, vencido o de un usuario que ya no existe.
+    * `422 Unprocessable Entity`: Campos obligatorios faltantes o inválidos, con el formato por defecto de FastAPI (`{"detail": [...]}`).
+  * *Precedencia:* Sin un token válido siempre responde `401`. Si hay errores de campos y de imagen a la vez, responde `422`.
 
 ## 4. Requisitos de Interfaz y Testabilidad (UI)
-* Formulario accesible desde un modal o vista en `/dashboard`.
+* Formulario en un modal de `/dashboard`, que se abre con `btn-open-create-modal`.
+* Al abrirse, `item-category-select` no tiene categoría seleccionada y muestra "Selecciona una categoría"; `item-public-toggle` está desactivado; `item-quantity-input`, ubicado después del precio, tiene el valor 1.
+* Al guardar con éxito, el modal se cierra y `item-success-msg` muestra "Ítem guardado".
+* El botón `item-cancel-btn` cierra el modal sin guardar. Al reabrirlo, el formulario está vacío.
+* Validación y errores: solo valida el backend. `item-error-msg` muestra el `detail` en las respuestas `400` y "Revisa el campo <nombre del campo>" en las `422`, con el nombre en español ("nombre", "categoría", "descripción", "precio", "cantidad", "visibilidad" o "imagen"). Si hay varios campos inválidos, se muestra solo el primero según el orden del formulario. El modal sigue abierto y conserva lo escrito.
+* Envío en curso: `item-save-btn` queda deshabilitado mientras se espera la respuesta, de modo que se envía una sola solicitud.
+* Fallo del servidor: ante un error `500` o sin conexión, `item-error-msg` muestra "No se pudo completar la solicitud. Inténtalo de nuevo" y el modal conserva lo escrito.
+* Sesión rechazada: ante una respuesta `401`, se borra el token y se redirige a `/login`.
 * Atributos obligatorios:
   * `data-testid="btn-open-create-modal"`
   * `data-testid="item-name-input"`
   * `data-testid="item-category-select"`
   * `data-testid="item-desc-input"`
   * `data-testid="item-price-input"`
+  * `data-testid="item-quantity-input"`
   * `data-testid="item-public-toggle"`
   * `data-testid="item-image-input"`
   * `data-testid="item-save-btn"`
+  * `data-testid="item-success-msg"`
+  * `data-testid="item-error-msg"`
+  * `data-testid="item-cancel-btn"`
