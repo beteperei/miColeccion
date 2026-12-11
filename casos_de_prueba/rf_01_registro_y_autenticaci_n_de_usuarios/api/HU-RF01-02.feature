@@ -192,3 +192,23 @@ Característica: Iniciar sesión con email y contraseña por API
       | alteracion            | caso           |
       | sin el campo "email"  | campo ausente  |
       | email "ana@"          | email inválido |
+
+  # ID: TC-API-RF01-02-012
+  # Tipo: Negativo
+  # Técnica: Transición de estados
+  @TC-API-RF01-02-012 @CA-19 @negativo @api @regresion @riesgo-alto
+  Esquema del escenario: Impedir el inicio de sesión de un usuario inactivo: <caso>
+    # Precondiciones: las de los antecedentes
+    Dado que POST /api/auth/login con las credenciales correctas responde 200
+    Y "ana_01" pasa a tener is_active en false (cambiado en la base de datos)
+    # Pasos
+    Cuando se envía POST /api/auth/login con email "<email>" y password "<password>"
+    # Resultado esperado
+    Entonces la respuesta es 401 y el cuerpo es {"detail": "Credenciales incorrectas"}
+
+    # Datos de entrada
+    Ejemplos:
+      | email           | password   | caso                          |
+      | ana@example.com | Clave123   | credenciales correctas        |
+      | ANA@Example.com | Clave123   | email en mayúsculas           |
+      | ana@example.com | Incorrecta | contraseña errónea            |

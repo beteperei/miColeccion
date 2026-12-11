@@ -316,3 +316,21 @@ def test_TC_API_RF01_01_024_tabuladores_y_saltos_de_linea(client):
     body = assert_status(response, 201, schemas.REGISTER_201)
     assert (body["username"], body["email"]) == ("ana_01", "ana@example.com")
     assert [(r["username"], r["email"]) for r in db.users()] == [("ana_01", "ana@example.com")]
+
+
+@apply("negativo", "regresion", "riesgo_alto")
+@pytest.mark.parametrize("username, email, message", [
+    ("ana_01", "otra@example.com", USERNAME_TAKEN),
+    ("ANA_01", "otra@example.com", USERNAME_TAKEN),
+    ("otra_01", "ana@example.com", EMAIL_TAKEN),
+    ("otra_01", "ANA@Example.com", EMAIL_TAKEN),
+], ids=["username", "username_mayusculas", "email", "email_mayusculas"])
+def test_TC_API_RF01_01_025_datos_de_usuario_inactivo(client, ana, username, email, message):
+    db.deactivate_user(ANA["username"])
+    before = db.users()
+    assert [row["is_active"] for row in before] == [False]
+
+    response = auth.register(client, user(username=username, email=email))
+
+    assert assert_status(response, 400, schemas.ERROR) == {"detail": message}
+    assert db.users() == before

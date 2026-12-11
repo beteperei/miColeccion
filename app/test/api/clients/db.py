@@ -25,3 +25,13 @@ def users() -> list:
 
 def truncate_users() -> None:
     _psql("truncate table users restart identity cascade")
+
+
+def deactivate_user(username: str) -> None:
+    """Baja logica: no hay endpoint para desactivar usuarios (RF-01 seccion 2)."""
+    if not config.IS_LOCAL:
+        raise RuntimeError(f"No se modifican datos en un host no local: {config.BASE_URL}")
+    name = username.replace("'", "''")
+    updated = _psql(f"update users set is_active = false where username = '{name}' returning id")
+    if not updated.splitlines()[:1] or not updated.splitlines()[0].isdigit():
+        raise RuntimeError(f"No existe el usuario a desactivar: {username}")

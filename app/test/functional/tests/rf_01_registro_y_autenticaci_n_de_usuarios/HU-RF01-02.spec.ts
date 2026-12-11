@@ -1,5 +1,6 @@
 import { expectNoHorizontalOverflow, expectNoToken, expectToken, expectTokenContent } from '../../fixtures/asserts';
 import { delayApi, FAILURES, trackApiRequests } from '../../fixtures/network';
+import { deactivateUser } from '../../fixtures/db';
 import { expect, test } from '../../fixtures/test';
 import { ANA } from '../../data/users';
 import { expiredToken } from '../../data/jwt';
@@ -191,3 +192,12 @@ for (const [width, height, name] of [[1920, 1080, 'desktop'], [375, 812, 'móvil
       await expectNoHorizontalOverflow(page);
     });
 }
+
+test('TC-RF01-02-016 - Impedir el inicio de sesión de un usuario inactivo', REGRESION,
+  async ({ api, loginPage }) => {
+    await test.step('Precondición: ana_01 existe y está inactivo', async () => {
+      await api.createUser();
+      deactivateUser(ANA.username);
+    });
+    await expectRejected(loginPage, ANA.email, ANA.password, BAD_CREDENTIALS);
+  });

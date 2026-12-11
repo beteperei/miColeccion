@@ -452,3 +452,25 @@ Característica: Registrar una cuenta de coleccionista por API
     # Resultado esperado
     Entonces la respuesta es 201
     Y "username" es "ana_01" y "email" es "ana@example.com" en la respuesta y en la base de datos
+
+  # ID: TC-API-RF01-01-025
+  # Tipo: Negativo
+  # Técnica: Transición de estados
+  @TC-API-RF01-01-025 @CA-24 @negativo @api @regresion @riesgo-alto
+  Esquema del escenario: Rechazar el registro con datos de un usuario inactivo: <caso>
+    # Precondiciones
+    Dado que existe el usuario "ana_01" con email "ana@example.com"
+    Y ese usuario tiene is_active en false (cambiado en la base de datos)
+    # Pasos
+    Cuando se envía un registro con username "<username>" y email "<email>"
+    # Resultado esperado
+    Entonces la respuesta es 400 y el cuerpo es {"detail": "<mensaje>"}
+    Y la tabla de usuarios no cambia y "ana_01" sigue inactivo
+
+    # Datos de entrada
+    Ejemplos:
+      | username | email            | mensaje                                 | caso                            |
+      | ana_01   | otra@example.com | El nombre de usuario ya está registrado | username reservado              |
+      | ANA_01   | otra@example.com | El nombre de usuario ya está registrado | username reservado en mayúsculas |
+      | otra_01  | ana@example.com  | El email ya está registrado             | email reservado                 |
+      | otra_01  | ANA@Example.com  | El email ya está registrado             | email reservado en mayúsculas   |

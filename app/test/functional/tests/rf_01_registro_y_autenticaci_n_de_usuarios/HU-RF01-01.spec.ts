@@ -1,5 +1,6 @@
 import { expectNoHorizontalOverflow, expectNoToken, expectToken, expectTokenContent } from '../../fixtures/asserts';
 import { delayApi, FAILURES, trackApiRequests } from '../../fixtures/network';
+import { deactivateUser } from '../../fixtures/db';
 import { expect, test } from '../../fixtures/test';
 import { ANA, emailOfLength, type User } from '../../data/users';
 import { readToken } from '../../data/jwt';
@@ -260,5 +261,19 @@ for (const [width, height, name] of [[1920, 1080, 'desktop'], [375, 812, 'móvil
       await registerPage.goto();
       await expect(registerPage.submit).toBeVisible();
       await expectNoHorizontalOverflow(page);
+    });
+}
+
+for (const [username, email, message, name] of [
+  ['ana_01', 'otra@example.com', USERNAME_TAKEN, 'username'],
+  ['otra_01', 'ana@example.com', EMAIL_TAKEN, 'email'],
+]) {
+  test(`TC-RF01-01-023 - Rechazar el registro con datos de un usuario inactivo: ${name}`, REGRESION,
+    async ({ api, registerPage }) => {
+      await test.step('Precondición: ana_01 existe y está inactivo', async () => {
+        await api.createUser();
+        deactivateUser(ANA.username);
+      });
+      await expectRejected(registerPage, ana({ username, email }), message);
     });
 }

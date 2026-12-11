@@ -1,5 +1,0 @@
-Requerimiento: rf_01_registro_y_autenticaci_n_de_usuarios
-Fecha: 2026-12-10 21:02:06 · Commit: 4f38837
-
-carga/login: APROBADA (escenario smoke; p95 y errores en login-smoke.log)
-carga/register: APROBADA (escenario smoke; p95 y errores en register-smoke.log)

@@ -5,7 +5,7 @@ import time
 import pytest
 
 from assertions import BAD_CREDENTIALS, assert_invalid, assert_status, assert_token
-from clients import auth
+from clients import auth, db
 from data.users import ANA, CREDENTIALS
 from schemas import auth as schemas
 
@@ -141,3 +141,18 @@ def test_TC_API_RF01_02_011_422_sin_password(client, ana, body):
 
     assert_status(response, 422, schemas.VALIDATION_422)
     assert "Secreta-9x7Q" not in response.text
+
+
+@apply("negativo", "regresion", "riesgo_alto")
+@pytest.mark.parametrize("email, password", [
+    ("ana@example.com", "Clave123"),
+    ("ANA@Example.com", "Clave123"),
+    ("ana@example.com", "Incorrecta"),
+], ids=["correctas", "email_mayusculas", "password_erronea"])
+def test_TC_API_RF01_02_012_usuario_inactivo(client, ana, email, password):
+    assert_status(auth.login(client, CREDENTIALS), 200, schemas.LOGIN_200)
+    db.deactivate_user(ANA["username"])
+
+    response = auth.login(client, {"email": email, "password": password})
+
+    assert_bad_credentials(response)
