@@ -85,9 +85,27 @@ Guarda solo evidencias de ejecuciones reales y oculta contraseñas y tokens en l
 
 Tras la corrección de un bug, ejecuta de nuevo las tres fases, también las que ya habían pasado, con la aprobación que corresponda al modo. Actualiza el estado de cada bug según el resultado: `Cerrado` si ya no se reproduce, `Abierto` si persiste.
 
+## Reporte ejecutivo
+
+Al terminar el flujo, en cualquier modo, genera un reporte ejecutivo, **tanto si todas las pruebas pasaron como si no**. También si el flujo termina antes porque hubo fallos, el usuario decidió no continuar o una prueba no pudo ejecutarse. Solo se omite si no se ejecutó ninguna prueba.
+
+Guárdalo como `evidencias/<requerimiento>/reporte_ejecutivo_<AAAA-MM-DD_HHMMSS>.md`, sin sobrescribir los anteriores. Genera uno solo por ejecución del flujo, no uno por fase.
+
+Está dirigido a quien decide sobre el requerimiento y no revisa el código: escribe en lenguaje claro, sin trazas ni logs, en una o dos páginas. Incluye:
+
+1. **Encabezado:** requerimiento, fecha, modo y entorno.
+2. **Conclusión:** `Aprobado` solo si el requerimiento cumple la condición para `Completada`; en otro caso, `No aprobado`. Agrega el motivo en una o dos frases y el estado final del requerimiento.
+3. **Resultados:** el cuadro resumen de la sección `Cierre`.
+4. **Defectos:** ID, severidad, descripción breve, historias afectadas y estado de cada bug. Si no hubo, indícalo.
+5. **Sin verificar:** fases saltadas o no ejecutadas, casos omitidos o sin automatizar y huecos abiertos, con su riesgo.
+6. **Recomendaciones:** siguientes pasos.
+7. **Evidencias:** rutas de las carpetas de esta ejecución.
+
+Las cifras siguen las mismas reglas de conteo que el cuadro resumen.
+
 ## Cierre
 
-Cambia el requerimiento y sus historias a `Completada` **solo si** todas las fases aplicables se ejecutaron y todas las pruebas pasaron. Informa el resultado por fase, los bugs, el estado final y la ruta de la carpeta de evidencias.
+Cambia el requerimiento y sus historias a `Completada` **solo si** todas las fases aplicables se ejecutaron y todas las pruebas pasaron. Informa el resultado por fase, los bugs, el estado final, la ruta de la carpeta de evidencias y la del reporte ejecutivo.
 
 Al finalizar las pruebas, en cualquier modo, incluye este cuadro resumen, con una fila por fase:
 
