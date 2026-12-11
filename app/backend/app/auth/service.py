@@ -36,7 +36,8 @@ def register_user(sessions: sessionmaker[Session], username: str, email: str, pa
 def authenticate(sessions: sessionmaker[Session], email: str, password: str) -> User:
     with sessions() as session:
         user = repository.find_by_email(session, email)
-    if not verify_password(password, user.password_hash if user else None):
+    # La contrasena se compara tambien si esta inactivo, para que tarde lo mismo.
+    if not verify_password(password, user.password_hash if user else None) or not user.is_active:
         raise InvalidCredentialsError
     return user
 

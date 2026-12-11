@@ -5,9 +5,12 @@
 | HU-RNF01-01 | Implementada | CA-01 a CA-11 | |
 | HU-RNF01-02 | Implementada | CA-01, CA-02, CA-03 | CA-02 se cumple sin endpoints que listar; volver a comprobarlo en RF-06 |
 | HU-RNF01-03 | Implementada | CA-01 a CA-05 | |
-| HU-RF01-01 | Implementada | CA-01 a CA-23 | |
-| HU-RF01-02 | Implementada | CA-01 a CA-18 | |
+| HU-RF01-01 | Implementada | CA-01 a CA-24 | |
+| HU-RF01-02 | Implementada | CA-01 a CA-19 | |
 | HU-RF01-03 | Implementada | CA-01 a CA-04 | |
+| HU-RF02-01 | Implementada | CA-01 a CA-22 | |
+| HU-RF02-02 | Implementada | CA-01 a CA-15 | |
+| HU-RF02-03 | Implementada | CA-01 a CA-15 | |
 
 ## Decisiones
 
@@ -31,10 +34,27 @@
 | D-16 | HU-RF01-01, HU-RF01-02 | Los errores `422` no incluyen el campo `input`, en toda la API | Aprobada por el usuario: `input` devolvía la contraseña enviada |
 | D-17 | RF-01 | Las pruebas del backend usan la base `<POSTGRES_DB>_test`, que crea `conftest.py` | Aprobada por el usuario: no tocan los datos de la aplicación |
 | D-18 | HU-RF01-01, HU-RF01-02 | El frontend usa `fetch` y un módulo propio de sesión | Aprobada por el usuario |
+| D-19 | RF-02 | RF-02 se implementa antes que RF-06 y crea la tabla `items` | Decisión del usuario |
+| D-20 | RF-02, OBS-28 | `users.show_quantity` (por defecto `true`) se agrega junto con `items` | Decisión del usuario |
+| D-21 | HU-RF02-01 | Los usuarios solo se eliminan lógicamente: `users.is_active` (por defecto `true`). Un token de un usuario inactivo recibe `401` | Decisión del usuario |
+| D-22 | HU-RF02-02 | Nginx admite hasta 25 MB y el backend rechaza más de 5 MB; por encima de 25 MB responde Nginx `400` con el mismo mensaje | Decisión del usuario |
+| D-23 | HU-RF02-01 | `quantity` solo admite dígitos, sin espacios ni signo | Lectura estricta de "entero entre 1 y 9999" |
+| D-24 | HU-RF02-01 | `name` y `description` con el carácter nulo reciben `422` | PostgreSQL no puede guardarlo; sin esto la respuesta sería `500` |
+| D-25 | HU-RF02-01 | Un campo opcional enviado vacío, incluido `is_public`, cuenta como no enviado | Comportamiento de los formularios en FastAPI |
+| D-26 | HU-RF02-02 | Si la extensión y el peso fallan a la vez, se informa el formato | El requerimiento no fija el orden |
+| D-27 | HU-RF02-03 | `item-cancel-btn` queda deshabilitado mientras se envía | La solicitud en curso ya no se puede cancelar |
+| D-28 | HU-RF02-03 | Precio y cantidad son campos de texto con teclado numérico | `type="number"` envía vacío lo que no entiende y la cantidad se guardaría como 1 |
+| D-29 | HU-RF02-02, OBS-36 | El contenido se comprueba decodificando con Pillow; el archivo se guarda sin modificar | Decisión del usuario |
+| D-30 | HU-RF02-02 | Un JPEG detectado como MPO se acepta como `.jpg` o `.jpeg` | Indicación del coordinador: fotos de teléfono |
+| D-31 | HU-RF02-01, OBS-40 | El token exige que `user_id` y `username` correspondan al mismo usuario activo | Decisión del usuario |
+| D-32 | HU-RF01-02, OBS-41 | Un usuario inactivo recibe `401` "Credenciales incorrectas" al iniciar sesión | Decisión del usuario |
+| D-33 | HU-RF02-01, OBS-42 | Cada salto de línea de `description` se convierte en `\n` antes de contar y guardar | Decisión del usuario |
+| D-34 | HU-RF02-03, OBS-37 | La interfaz descarta al seleccionarlo un archivo con otra extensión o de más de 5 MB | Decisión del usuario |
+| D-35 | HU-RF02-02, OBS-43 | Máximo 25 000 000 de píxeles; se comprueba con las medidas de la cabecera, antes de decodificar | Decisión del usuario |
 
 ## Pendiente para otros requerimientos
 
-- **RF-02:** Nginx limita por defecto el cuerpo de una petición a 1 MB (`413`). Hay que ajustar `client_max_body_size` en `frontend/nginx.conf` para que las imágenes de hasta 5 MB lleguen al backend.
-- **RF-06:** crear el modelo `Item` en `backend/app/models.py` y reutilizar `User` y `hash_password` (`app/auth/security.py`) en el `seed`. Los modelos deben importarse antes de `create_tables`.
-- **RF-02 a RF-04:** aún no hay una dependencia que valide el token en el backend; la necesita el primer endpoint protegido.
+- **RF-06:** reutilizar `User`, `Item` (`backend/app/models.py`) y `hash_password` (`app/auth/security.py`) en el `seed`. El `reset` debe truncar `items` y `users` juntas.
+- **RF-05:** la vitrina de un usuario inactivo responde `404` (OBS-46).
+- **RF-03 y RF-04:** proteger los endpoints con `current_user` (`app/auth/dependencies.py`).
 - **Mantenimiento:** Starlette marca como obsoleto el uso de `httpx` en su `TestClient` (propone `httpx2`). Las pruebas pasan; revisarlo al actualizar dependencias.

@@ -17,7 +17,7 @@ Define las restricciones técnicas, de despliegue y testabilidad que debe cumpli
 * El servicio `backend` debe esperar a que `db` esté saludable (`healthcheck`) antes de ejecutar migraciones/creación de tablas e iniciar el servidor.
 * **Puertos publicados:** frontend `5173`, backend `8000` y base de datos `5432`. El frontend redirige (proxy) `/api` y `/static` al backend, sin CORS.
 * **Configuración:** `docker-compose.yml` trae valores por defecto solo para desarrollo (`ENV=development`, `JWT_SECRET` y credenciales de la base de datos), reemplazables con un archivo `.env`. Con `ENV=production`, el backend no arranca si `JWT_SECRET` no fue definido.
-* **Creación de tablas:** RNF-01 deja el mecanismo de creación de tablas; las tablas `users` e `items` las crea RF-06.
+* **Creación de tablas:** RNF-01 deja el mecanismo de creación de tablas; la tabla `users` la crea RF-01 y la tabla `items` la crea RF-02.
 * **Persistencia:** La base de datos y `/uploads` persisten en volúmenes tras `docker compose down`; solo se borran con `docker compose down -v`.
 
 ## 4. Rendimiento y Responsividad

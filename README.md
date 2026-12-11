@@ -2,7 +2,7 @@
 
 Aplicación web full-stack para gestionar inventarios de colecciones con vitrina pública, diseñada bajo *Design for Testability* para pruebas de UI, API, carga e IA.
 
-> **Estado del proyecto:** en desarrollo. La base de la aplicación (RNF-01) y el registro e inicio de sesión (RF-01) están listos para pruebas.
+> **Estado del proyecto:** en desarrollo. El registro e inicio de sesión (RF-01) está completado; la base de la aplicación (RNF-01) y el registro de ítems con imagen (RF-02) están listos para pruebas.
 
 ## Funcionalidades previstas
 
@@ -18,8 +18,8 @@ Aplicación web full-stack para gestionar inventarios de colecciones con vitrina
 |----|---------------|--------|
 | RNF-01 | [Arquitectura, infraestructura y calidad](requerimientos/rnf_01_arquitectura_infraestructura_y_calidad.md) | Listo para pruebas |
 | RF-06 | [Endpoints de soporte para automatización QA](requerimientos/rf_06_endpoints_de_soporte_para_automatizaci_n_qa.md) | Pendiente |
-| RF-01 | [Registro y autenticación de usuarios](requerimientos/rf_01_registro_y_autenticaci_n_de_usuarios.md) | Listo para pruebas |
-| RF-02 | [Creación de ítems y subida de imágenes](requerimientos/rf_02_creaci_n_de_tems_y_subida_de_im_genes.md) | Pendiente |
+| RF-01 | [Registro y autenticación de usuarios](requerimientos/rf_01_registro_y_autenticaci_n_de_usuarios.md) | Completada |
+| RF-02 | [Creación de ítems y subida de imágenes](requerimientos/rf_02_creaci_n_de_tems_y_subida_de_im_genes.md) | Listo para pruebas |
 | RF-03 | [Dashboard privado, métricas y filtros](requerimientos/rf_03_dashboard_privado_m_tricas_y_filtros.md) | Pendiente |
 | RF-04 | [Edición y eliminación de ítems](requerimientos/rf_04_edici_n_y_eliminaci_n_de_tems.md) | Pendiente |
 | RF-05 | [Vitrina pública](requerimientos/rf_05_vitrina_p_blica_showcase.md) | Pendiente |
@@ -44,17 +44,23 @@ El desarrollo sigue un enfoque **shift left**, un requerimiento a la vez, con tr
 
 | Paso | Agente | Responsabilidad |
 |------|--------|-----------------|
-| 1 | [qa-funcional](.claude/agents/qa-funcional.md) | Crea y refina las historias de usuario y diseña los casos funcionales |
+| 1 | [qa-analista](.claude/agents/qa-analista.md) | Crea y refina las historias de usuario y diseña los casos funcionales |
 | 2 | [desarrollador](.claude/agents/desarrollador.md) | Implementa las historias |
 | 3 | [qa-automatizador](.claude/agents/qa-automatizador.md) | Automatiza y ejecuta pruebas de API, funcionales y de carga, y reporta bugs |
 
 Para ejecutar un paso, pídelo en el chat de Claude Code indicando el requerimiento:
 
 ```
-usa el agente qa-funcional con RNF-01
+usa el agente qa-analista con RNF-01
 ```
 
 Los agentes preguntan ante cualquier duda, y el `qa-automatizador` pide aprobación antes de ejecutar cada fase de pruebas.
+
+Para correr las pruebas existentes sin crear nuevas, con una única aprobación:
+
+```
+usa el agente qa-automatizador con RF-02, solo ejecutar
+```
 
 ### Estados
 
@@ -93,6 +99,7 @@ Una prueba fallida deja el requerimiento y las historias afectadas en `Bloqueada
 | ID | Resumen |
 |----|---------|
 | RNF-01 | Frontend, backend y PostgreSQL 15 con `docker compose up --build` dentro de `app/`; documentación en `/docs` y archivos persistentes servidos en `/static`. Listo para pruebas. |
-| RF-01 | Registro e inicio de sesión con email y contraseña, token JWT de 24 horas y cierre de sesión (`/register`, `/login`, `/dashboard` provisional). Listo para pruebas. |
+| RF-01 | Registro e inicio de sesión con email y contraseña, token JWT de 24 horas y cierre de sesión (`/register`, `/login`, `/dashboard` provisional). Completada; el bloqueo de usuarios inactivos, añadido después, está listo para pruebas. |
+| RF-02 | Registro de ítems con precio, cantidad, visibilidad y foto opcional, desde `/dashboard` o con `POST /api/items`. Listo para pruebas. |
 
 Cómo ejecutar y probar la aplicación: [app/README.md](app/README.md).

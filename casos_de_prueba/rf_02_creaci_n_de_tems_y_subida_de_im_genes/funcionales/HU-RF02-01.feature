@@ -445,3 +445,18 @@ Característica: Registrar un ítem en la colección
       | ".5"      | 0.50     |
       | "5."      | 5.00     |
       | " 45.50 " | 45.50    |
+
+  # ID: TC-RF02-01-022
+  # Tipo: Límite
+  # Técnica: BVA
+  @TC-RF02-01-022 @CA-22 @edge-case @ui @regresion @riesgo-medio
+  Escenario: Contar cada salto de línea de la descripción como un solo carácter
+    # Precondiciones
+    Dado que el formulario de ítem está abierto con "btn-open-create-modal"
+    # Pasos
+    Cuando envía el formulario con los datos base y en item-desc-input 249 letras "a", un salto de línea y 250 letras "a"
+      # Datos de entrada: Ninguno
+    # Resultado esperado
+    Entonces la respuesta de POST /api/items tiene el código 201
+    Y "item-success-msg" muestra "Ítem guardado"
+    Y "description" en la respuesta tiene 500 caracteres, con el salto de línea como "\n"

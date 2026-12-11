@@ -113,13 +113,15 @@ Característica: Registrar un ítem desde el dashboard
 
     # Datos de entrada
     Ejemplos:
-      | estado                                                               | precio | caso                      |
-      | el token de localStorage se reemplazó por uno con "exp" en el pasado | 45.50  | vencido                   |
-      | el token de localStorage se reemplazó por uno firmado con otra clave | 45.50  | firma inválida            |
-      | el token de localStorage se reemplazó por el texto "no-es-un-jwt"    | 45.50  | ilegible                  |
-      | se borró la clave "access_token" de localStorage                     | 45.50  | ausente                   |
-      | el usuario se eliminó con POST /api/test/reset                       | 45.50  | usuario inexistente       |
-      | el token de localStorage se reemplazó por uno con "exp" en el pasado | -1     | vencido y precio inválido |
+      | estado                                                                              | precio | caso                      |
+      | el token de localStorage se reemplazó por uno con "exp" en el pasado                | 45.50  | vencido                   |
+      | el token de localStorage se reemplazó por uno firmado con otra clave                | 45.50  | firma inválida            |
+      | el token de localStorage se reemplazó por el texto "no-es-un-jwt"                   | 45.50  | ilegible                  |
+      | se borró la clave "access_token" de localStorage                                    | 45.50  | ausente                   |
+      | el usuario se eliminó con POST /api/test/reset                                      | 45.50  | usuario inexistente       |
+      | el token de localStorage se reemplazó por uno con "exp" en el pasado                | -1     | vencido y precio inválido |
+      | el usuario se desactivó en la base de datos (is_active = false)                     | 45.50  | usuario inactivo          |
+      | se hizo POST /api/test/reset y se registró "otro_01", que recibe el mismo "user_id" | 45.50  | username distinto         |
 
   # ID: TC-RF02-03-007
   # Tipo: Positivo
@@ -165,7 +167,7 @@ Característica: Registrar un ítem desde el dashboard
   Escenario: Corregir la imagen rechazada y guardar sin volver a escribir
     # Precondiciones
     Dado que el formulario de ítem está abierto con "btn-open-create-modal"
-    Y completó los datos base y envió el formulario con un GIF, que mostró "Formato de imagen no soportado"
+    Y completó los datos base y eligió un GIF, que se descartó con "Formato de imagen no soportado"
     Y los demás campos conservan lo escrito
     # Pasos
     Cuando elige "foto.png" en item-image-input y pulsa "item-save-btn"
@@ -197,7 +199,7 @@ Característica: Registrar un ítem desde el dashboard
       | sin categoría y precio "-1"                 | Revisa el campo categoría   | categoría y precio   |
       | descripción de 501 caracteres y precio "-1" | Revisa el campo descripción | descripción y precio |
       | precio "-1" y cantidad "-1"                 | Revisa el campo precio      | precio y cantidad    |
-      | cantidad "-1" y un GIF                      | Revisa el campo cantidad    | cantidad e imagen    |
+      | cantidad "-1" y un "foto.png" cuyo contenido es texto                      | Revisa el campo cantidad    | cantidad e imagen    |
 
   # ID: TC-RF02-03-011
   # Tipo: Negativo
@@ -220,3 +222,45 @@ Característica: Registrar un ítem desde el dashboard
       | fallo                       | caso         |
       | responde con el código 500  | error 500    |
       | falla por falta de conexión | sin conexión |
+
+  # ID: TC-RF02-03-012
+  # Tipo: Negativo
+  # Técnica: EP
+  @TC-RF02-03-012 @CA-09 @negativo @ui @regresion @riesgo-alto
+  Esquema del escenario: Descartar al seleccionarlo un archivo no permitido: <caso>
+    # Precondiciones
+    Dado que el formulario de ítem está abierto con "btn-open-create-modal"
+    # Pasos
+    Cuando elige en "item-image-input" <archivo>
+    # Resultado esperado
+    Entonces el archivo se descarta al instante y no queda seleccionado
+    Y "item-error-msg" muestra "<mensaje>"
+    Y no se envía ninguna solicitud POST /api/items
+
+    # Datos de entrada
+    Ejemplos:
+      | archivo                   | mensaje                            | caso            |
+      | "foto.gif"                | Formato de imagen no soportado     | GIF             |
+      | "foto.bmp"                | Formato de imagen no soportado     | BMP             |
+      | "foto.svg"                | Formato de imagen no soportado     | SVG             |
+      | "manual.pdf"              | Formato de imagen no soportado     | PDF             |
+      | "foto" sin extensión      | Formato de imagen no soportado     | sin extensión   |
+      | un PNG de 5242881 bytes   | La imagen supera el máximo de 5 MB | 1 byte de más   |
+      | un PNG de 20971520 bytes  | La imagen supera el máximo de 5 MB | 20 MB           |
+
+  # ID: TC-RF02-03-013
+  # Tipo: Positivo
+  # Técnica: Transición de estados
+  @TC-RF02-03-013 @CA-15 @happy-path @ui @regresion @riesgo-medio
+  Escenario: Guardar con el placeholder después de un archivo descartado
+    # Precondiciones
+    Dado que el formulario de ítem está abierto con "btn-open-create-modal"
+    Y completó los datos base
+    Y eligió "foto.gif", que se descartó
+    # Pasos
+    Cuando pulsa "item-save-btn"
+      # Datos de entrada: Ninguno
+    # Resultado esperado
+    Entonces la respuesta de POST /api/items tiene el código 201
+    Y "item-success-msg" muestra "Ítem guardado"
+    Y "image_url" en la respuesta es "/static/placeholder.png"

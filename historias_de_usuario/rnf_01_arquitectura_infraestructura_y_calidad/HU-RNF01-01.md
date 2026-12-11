@@ -9,7 +9,7 @@
 Como QA, quiero levantar frontend, backend y base de datos con un solo comando, para tener un laboratorio de pruebas reproducible sin pasos manuales.
 
 ## Descripción
-El proyecto define los servicios `frontend`, `backend` y `db` en `app/docker-compose.yml` con el stack obligatorio. Las tablas `users` e `items` las crea RF-06. La documentación de la API está en HU-RNF01-02, el almacenamiento de archivos en HU-RNF01-03 y `GET /api/health` pertenece a RF-06.
+El proyecto define los servicios `frontend`, `backend` y `db` en `app/docker-compose.yml` con el stack obligatorio. La tabla `users` la crea RF-01 y la tabla `items` la crea RF-02. La documentación de la API está en HU-RNF01-02, el almacenamiento de archivos en HU-RNF01-03 y `GET /api/health` pertenece a RF-06.
 
 ## Criterios de aceptación
 

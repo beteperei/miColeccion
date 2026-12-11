@@ -34,3 +34,20 @@ def create_access_token(user_id: int, username: str, secret: str) -> str:
         "exp": datetime.now(timezone.utc) + TOKEN_LIFETIME,
     }
     return jwt.encode(payload, secret, algorithm="HS256")
+
+
+def read_identity(token: str, secret: str) -> tuple[int, str] | None:
+    """(`user_id`, `username`) de un token firmado y vigente; None en cualquier otro caso."""
+    try:
+        payload = jwt.decode(
+            token,
+            secret,
+            algorithms=["HS256"],
+            options={"require": ["exp", "user_id", "username"]},
+        )
+    except jwt.InvalidTokenError:
+        return None
+    user_id, username = payload["user_id"], payload["username"]
+    if type(user_id) is not int or not isinstance(username, str):
+        return None
+    return user_id, username

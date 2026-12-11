@@ -4,7 +4,7 @@ Desarrollo shift left, un requerimiento a la vez. `RNF-01` y `RF-06` van primero
 
 Flujo por requerimiento, con los agentes de `.claude/agents/`:
 
-1. `qa-funcional`: historias refinadas y casos funcionales.
+1. `qa-analista`: historias refinadas y casos funcionales.
 2. `desarrollador`: implementación.
 3. `qa-automatizador`: pruebas de API, funcionales y de carga.
 

@@ -15,7 +15,7 @@ Ante cualquier duda técnica de implementación, consulta al usuario antes de de
 
 ## Antes de empezar
 
-1. Deben existir las historias del requerimiento, sin observaciones abiertas. Si no, detente e indica que primero se ejecute el agente `qa-funcional`.
+1. Deben existir las historias del requerimiento, sin observaciones abiertas. Si no, detente e indica que primero se ejecute el agente `qa-analista`.
 2. **Orden:** `RNF-01` y `RF-06` se implementan primero, porque las pruebas de los demás dependen de ellos. Si te piden otro y alguno de los dos no está en `Listo para pruebas`, `En pruebas` o `Completada`, avisa y pregunta cómo proceder.
 3. Si el requerimiento está `Bloqueada`, lee sus reportes en `reportes_de_bugs/`: tu tarea es corregirlos. No edites los reportes ni las pruebas.
 

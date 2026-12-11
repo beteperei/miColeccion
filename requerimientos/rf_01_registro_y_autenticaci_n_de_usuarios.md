@@ -6,7 +6,8 @@
 El sistema debe permitir que nuevos coleccionistas se registren mediante credenciales únicas e inicien sesión para obtener un token de acceso (JWT) que proteja su inventario privado.
 
 ## 2. Reglas de Negocio
-* **Unicidad:** Tanto el `username` como el `email` deben ser únicos en la base de datos. La comparación se hace sin distinguir mayúsculas.
+* **Unicidad:** Tanto el `username` como el `email` deben ser únicos en la base de datos. La comparación se hace sin distinguir mayúsculas. El `username` y el `email` de un usuario inactivo siguen reservados.
+* **Usuarios inactivos:** Los usuarios no se eliminan físicamente, solo se desactivan. Cada usuario tiene el atributo `is_active`, `true` al registrarse. No hay pantalla ni endpoint para desactivarlo: se cambia directamente en la base de datos.
 * **Formato de `username`:** El sistema quita los espacios de los extremos y lo convierte a minúsculas antes de validarlo y guardarlo. El valor resultante solo admite `a-z`, `0-9` y guion bajo `_`, con al menos una letra, sin espacios y con longitud entre 3 y 30 caracteres. Este valor definirá la URL pública `/showcase/{username}`.
 * **Formato de `email`:** El sistema quita los espacios de los extremos, tanto en el registro como en el login. Formato `local@dominio.tld`, solo caracteres ASCII, máximo 254 caracteres. Se guarda en minúsculas y no distingue mayúsculas al registrarse ni al iniciar sesión.
 * **Seguridad de Contraseña:** Mínimo 8 caracteres y máximo 72 bytes. Admite cualquier carácter, incluidos espacios, sin reglas de composición. Debe almacenarse utilizando un algoritmo de hashing seguro (ej. `bcrypt`).
@@ -24,7 +25,7 @@ El sistema debe permitir que nuevos coleccionistas se registren mediante credenc
   * *Entrada (`application/json`):* `{"email": "string", "password": "string"}`
   * *Respuestas:*
     * `200 OK`: `{"access_token": "string", "token_type": "bearer", "username": "string"}`
-    * `401 Unauthorized`: Credenciales incorrectas: `{"detail": "Credenciales incorrectas"}`, el mismo cuerpo para email inexistente y contraseña incorrecta. El login no aplica los límites de contraseña del registro: una contraseña no vacía fuera de ellos devuelve `401`, y una de más de 72 bytes nunca se acepta, aunque sus primeros 72 bytes coincidan con la real.
+    * `401 Unauthorized`: Credenciales incorrectas: `{"detail": "Credenciales incorrectas"}`, el mismo cuerpo para email inexistente, contraseña incorrecta y usuario inactivo. El login no aplica los límites de contraseña del registro: una contraseña no vacía fuera de ellos devuelve `401`, y una de más de 72 bytes nunca se acepta, aunque sus primeros 72 bytes coincidan con la real.
     * `422 Unprocessable Entity`: Campos ausentes, vacíos o `email` mal formado, con el formato por defecto de FastAPI.
 
 ## 4. Requisitos de Interfaz y Testabilidad (UI)

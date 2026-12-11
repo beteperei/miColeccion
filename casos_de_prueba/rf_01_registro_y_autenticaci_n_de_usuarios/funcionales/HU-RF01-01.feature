@@ -513,3 +513,24 @@ Característica: Registrar una cuenta de coleccionista
       | ancho | alto | caso    |
       | 1920  | 1080 | desktop |
       | 375   | 812  | móvil   |
+
+  # ID: TC-RF01-01-023
+  # Tipo: Negativo
+  # Técnica: EP
+  @TC-RF01-01-023 @CA-24 @negativo @ui @regresion @riesgo-alto
+  Esquema del escenario: Rechazar el registro con datos de un usuario inactivo: <caso>
+    # Precondiciones
+    Dado que existe el usuario "ana_01" con email "ana@example.com" y contraseña "Clave123"
+    Y "ana_01" se desactivó en la base de datos (is_active = false)
+    Y el visitante sin sesión está en "/register"
+    # Pasos
+    Cuando envía el formulario de registro con username "<username>", email "<email>" y contraseña "Clave123"
+    # Resultado esperado
+    Entonces "auth-error-msg" muestra "<mensaje>"
+    Y se mantiene la ruta "/register"
+
+    # Datos de entrada
+    Ejemplos:
+      | username | email            | mensaje                                 | caso     |
+      | ana_01   | otra@example.com | El nombre de usuario ya está registrado | username |
+      | otra_01  | ana@example.com  | El email ya está registrado             | email    |

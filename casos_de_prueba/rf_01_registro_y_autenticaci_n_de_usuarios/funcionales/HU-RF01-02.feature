@@ -318,3 +318,22 @@ Característica: Iniciar sesión con email y contraseña
       | ancho | alto | caso    |
       | 1920  | 1080 | desktop |
       | 375   | 812  | móvil   |
+
+  # ID: TC-RF01-02-016
+  # Tipo: Negativo
+  # Técnica: Transición de estados
+  @TC-RF01-02-016 @CA-19 @negativo @ui @regresion @riesgo-alto
+  Escenario: Impedir el inicio de sesión de un usuario inactivo
+    # Precondiciones
+    Dado que existe el usuario "ana_01" con email "ana@example.com" y contraseña "Clave123"
+    Y "ana_01" se desactivó en la base de datos (is_active = false)
+    Y el visitante sin sesión está en "/login"
+    # Pasos
+    Cuando envía el formulario de inicio de sesión con los datos:
+      # Datos de entrada
+      | auth-email-input    | ana@example.com  |
+      | auth-password-input | Clave123         |
+    # Resultado esperado
+    Entonces "auth-error-msg" muestra "Credenciales incorrectas"
+    Y se mantiene la ruta "/login"
+    Y localStorage no tiene la clave "access_token"

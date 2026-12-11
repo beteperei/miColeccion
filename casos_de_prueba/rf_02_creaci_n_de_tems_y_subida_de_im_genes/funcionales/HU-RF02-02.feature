@@ -71,31 +71,6 @@ Característica: Adjuntar una fotografía al registrar un ítem
     Y "image_url" es "/static/placeholder.png"
     Y GET de "image_url" responde 200
 
-  # ID: TC-RF02-02-004
-  # Tipo: Negativo
-  # Técnica: EP
-  @TC-RF02-02-004 @CA-04 @negativo @ui @regresion @riesgo-alto
-  Esquema del escenario: Rechazar una extensión no permitida: <archivo>
-    # Precondiciones
-    Dado que el formulario de ítem está abierto con "btn-open-create-modal"
-    # Pasos
-    Cuando envía el formulario con los datos base y en item-image-input el archivo "<archivo>" de 1 KB
-    # Resultado esperado
-    Entonces la respuesta de POST /api/items tiene el código 400
-    Y "item-error-msg" muestra "Formato de imagen no soportado"
-    Y el modal sigue abierto y conserva lo escrito
-    Y no se muestra "item-success-msg"
-    Y no se agrega ningún archivo en /uploads
-
-    # Datos de entrada
-    Ejemplos:
-      | archivo    |
-      | foto.gif   |
-      | foto.bmp   |
-      | foto.svg   |
-      | manual.pdf |
-      | foto       |
-
   # ID: TC-RF02-02-005
   # Tipo: Límite
   # Técnica: BVA
@@ -115,28 +90,6 @@ Característica: Adjuntar una fotografía al registrar un ítem
       | bytes   |
       | 5242879 |
       | 5242880 |
-
-  # ID: TC-RF02-02-006
-  # Tipo: Límite
-  # Técnica: BVA
-  @TC-RF02-02-006 @CA-05 @CA-09 @edge-case @ui @regresion @riesgo-alto
-  Esquema del escenario: Rechazar una imagen que supera el máximo: <caso>
-    # Precondiciones
-    Dado que el formulario de ítem está abierto con "btn-open-create-modal"
-    # Pasos
-    Cuando envía el formulario con los datos base y en item-image-input un PNG de <bytes> bytes
-    # Resultado esperado
-    Entonces la respuesta de POST /api/items tiene el código 400
-    Y "item-error-msg" muestra "La imagen supera el máximo de 5 MB"
-    Y el modal sigue abierto y conserva lo escrito
-    Y no se muestra "item-success-msg"
-    Y no se agrega ningún archivo en /uploads
-
-    # Datos de entrada
-    Ejemplos:
-      | bytes    | caso          |
-      | 5242881  | 1 byte de más |
-      | 20971520 | 20 MB         |
 
   # ID: TC-RF02-02-007
   # Tipo: Negativo
@@ -161,6 +114,7 @@ Característica: Adjuntar una fotografía al registrar un ítem
       | foto.jpg  | PNG         |
       | foto.webp | GIF         |
       | foto.jpeg | HTML        |
+      | foto.png  | PNG truncado |
 
   # ID: TC-RF02-02-008
   # Tipo: Límite
@@ -181,7 +135,6 @@ Característica: Adjuntar una fotografía al registrar un ítem
     Ejemplos:
       | archivo  |
       | foto.png |
-      | foto.gif |
 
   # ID: TC-RF02-02-009
   # Tipo: Negativo
@@ -199,11 +152,10 @@ Característica: Adjuntar una fotografía al registrar un ítem
 
     # Datos de entrada
     Ejemplos:
-      | precio | archivo                 | codigo | mensaje                        |
-      | 45.50  | un GIF                  | 400    | Formato de imagen no soportado |
-      | -1     | un PNG de 1 MB          | 422    | Revisa el campo precio         |
-      | -1     | un GIF                  | 422    | Revisa el campo precio         |
-      | -1     | un PNG de 5242881 bytes | 422    | Revisa el campo precio         |
+      | precio | archivo                               | codigo | mensaje                        |
+      | 45.50  | un "foto.png" cuyo contenido es texto | 400    | Formato de imagen no soportado |
+      | -1     | un PNG de 1 MB                        | 422    | Revisa el campo precio         |
+      | -1     | un "foto.png" cuyo contenido es texto | 422    | Revisa el campo precio         |
 
   # ID: TC-RF02-02-010
   # Tipo: Positivo
@@ -234,3 +186,22 @@ Característica: Adjuntar una fotografía al registrar un ítem
       # Datos de entrada: Ninguno
     # Resultado esperado
     Entonces la respuesta tiene el código 200 y muestra la imagen
+
+  # ID: TC-RF02-02-012
+  # Tipo: Límite
+  # Técnica: BVA
+  @TC-RF02-02-012 @CA-14 @CA-15 @edge-case @ui @regresion @riesgo-medio
+  Esquema del escenario: Validar el límite de dimensiones de la imagen: <dimensiones>
+    # Precondiciones
+    Dado que el formulario de ítem está abierto con "btn-open-create-modal"
+    # Pasos
+    Cuando envía el formulario con los datos base y en item-image-input un PNG de menos de 5 MB y <dimensiones> píxeles
+    # Resultado esperado
+    Entonces la respuesta de POST /api/items tiene el código <codigo>
+    Y "<elemento>" muestra "<mensaje>"
+
+    # Datos de entrada
+    Ejemplos:
+      | dimensiones | codigo | elemento         | mensaje                        |
+      | 5000 x 5000 | 201    | item-success-msg | Ítem guardado                  |
+      | 5001 x 5000 | 400    | item-error-msg   | Formato de imagen no soportado |
