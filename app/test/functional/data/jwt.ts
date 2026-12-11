@@ -23,3 +23,9 @@ export function expiredToken(): string {
   })}`;
   return `${data}.${sign(data)}`;
 }
+
+/** Token HS256 con el contenido y la clave indicados. */
+export function signToken(payload: object, secret = JWT_SECRET): string {
+  const data = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode(payload)}`;
+  return `${data}.${createHmac('sha256', secret).update(data).digest('base64url')}`;
+}

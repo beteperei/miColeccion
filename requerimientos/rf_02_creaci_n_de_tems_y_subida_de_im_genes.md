@@ -1,6 +1,6 @@
 # RF-02: Creación de Ítems y Subida de Imágenes
 
-**Estado:** Listo para pruebas
+**Estado:** Completada
 
 ## 1. Descripción
 Un usuario autenticado debe poder registrar nuevos objetos en su colección personal, especificando sus metadatos, precio de costo, visibilidad y adjuntando opcionalmente una fotografía.

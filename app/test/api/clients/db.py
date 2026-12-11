@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+from decimal import Decimal
 
 import config
 
@@ -35,3 +36,60 @@ def deactivate_user(username: str) -> None:
     updated = _psql(f"update users set is_active = false where username = '{name}' returning id")
     if not updated.splitlines()[:1] or not updated.splitlines()[0].isdigit():
         raise RuntimeError(f"No existe el usuario a desactivar: {username}")
+
+
+def items() -> list:
+    """Filas de `items`, ordenadas por id. Los decimales se leen sin perder la escala."""
+    rows = _psql("select coalesce(json_agg(i order by i.id), '[]') from items i")
+    return json.loads(rows, parse_float=Decimal)
+
+
+def _compose(*args) -> str:
+    result = subprocess.run(
+        ["docker", "compose", "-f", str(config.COMPOSE_FILE), *args],
+        capture_output=True, text=True, timeout=180,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"docker compose {args[0]} fallo: {result.stderr.strip()}")
+    return result.stdout
+
+
+def uploads() -> set:
+    """Nombres de los archivos guardados en /uploads."""
+    return set(_compose("exec", "-T", "backend", "ls", "-1A", "/uploads").split())
+
+
+def delete_uploads(names: set) -> None:
+    """Borra solo los archivos indicados (los creados por una prueba)."""
+    if not config.IS_LOCAL:
+        raise RuntimeError(f"No se borran archivos en un host no local: {config.BASE_URL}")
+    names = sorted(names - {"placeholder.png"})
+    if names:
+        _compose("exec", "-T", "backend", "rm", "-f", "--", *[f"/uploads/{n}" for n in names])
+
+
+# --- Base temporal, para probar la puesta en marcha sobre un esquema anterior ---
+
+def create_database(name: str) -> None:
+    drop_database(name)
+    _psql(f'create database "{name}"')
+
+
+def drop_database(name: str) -> None:
+    if not config.IS_LOCAL or not name.endswith("_qa_tmp"):
+        raise RuntimeError(f"Solo se elimina una base temporal local: {name}")
+    _psql(f'drop database if exists "{name}" with (force)')
+
+
+def query(database: str, sql: str) -> str:
+    return _compose("exec", "-T", "db", "psql", "-U", config.POSTGRES_USER, "-d", database,
+                    "-v", "ON_ERROR_STOP=1", "-Atc", sql).strip()
+
+
+def start_app_once(database: str) -> None:
+    """Arranca y detiene la aplicacion en un contenedor aparte, contra otra base."""
+    script = ("from fastapi.testclient import TestClient\n"
+              "from app.main import create_app\n"
+              "with TestClient(create_app()):\n    pass\n")
+    _compose("run", "--rm", "-T", "--no-deps", "-e", f"POSTGRES_DB={database}",
+             "backend", "python", "-c", script)

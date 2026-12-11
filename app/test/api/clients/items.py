@@ -1,0 +1,24 @@
+"""Peticiones de items y de sus archivos."""
+
+import httpx
+
+ITEMS = "/api/items"
+
+
+def bearer(token: str) -> dict:
+    return {"Authorization": f"Bearer {token}"}
+
+
+def create(client: httpx.Client, fields: dict, image: tuple = None, token: str = None,
+           headers: dict = None, url: str = ITEMS) -> httpx.Response:
+    """Envia siempre multipart/form-data. `image` es (nombre, contenido)."""
+    parts = [(name, (None, value)) for name, value in fields.items()]
+    if image is not None:
+        parts.append(("image", image))
+    if headers is None:
+        headers = bearer(token) if token else {}
+    return client.post(url, files=parts, headers=headers, timeout=60)
+
+
+def get_file(client: httpx.Client, image_url: str) -> httpx.Response:
+    return client.get(image_url)

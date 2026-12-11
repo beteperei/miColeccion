@@ -39,3 +39,8 @@ def create_user(client, clean_db):
 @pytest.fixture
 def ana(create_user) -> dict:
     return create_user()
+
+
+@pytest.fixture
+def token(ana) -> str:
+    return ana["access_token"]

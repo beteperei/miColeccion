@@ -20,3 +20,13 @@ export function deactivateUser(username: string): void {
   ], { stdio: 'pipe', timeout: 60_000, encoding: 'utf8' });
   if (!/^\d+$/m.test(output)) throw new Error(`No existe el usuario a desactivar: ${username}`);
 }
+
+/** Filas de `items`: tras un rechazo no debe haber ninguna (cada prueba empieza sin datos). */
+export function countItems(): number {
+  const output = execFileSync('docker', [
+    'compose', '-f', COMPOSE_FILE, 'exec', '-T', 'db',
+    'psql', '-U', POSTGRES_USER, '-d', POSTGRES_DB, '-v', 'ON_ERROR_STOP=1',
+    '-Atc', 'select count(*) from items',
+  ], { stdio: 'pipe', timeout: 60_000, encoding: 'utf8' });
+  return Number(output.trim());
+}

@@ -32,3 +32,8 @@ def assert_token(token: str, user_id: int, username: str, sent_at: float) -> Non
     assert payload["username"] == username
     expected = sent_at + timedelta(hours=24).total_seconds()
     assert abs(payload["exp"] - expected) <= 60, "exp no esta 24 horas despues del envio"
+
+
+def assert_error(response, code: int, body: dict) -> None:
+    assert response.status_code == code, f"{response.status_code}: {response.text}"
+    assert response.json() == body
