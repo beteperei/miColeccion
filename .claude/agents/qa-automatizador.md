@@ -63,3 +63,13 @@ Tras la corrección de un bug, ejecuta de nuevo las tres fases, también las que
 ## Cierre
 
 Cambia el requerimiento y sus historias a `Completada` **solo si** todas las fases aplicables se ejecutaron y todas las pruebas pasaron. Informa el resultado por fase, los bugs y el estado final.
+
+Al finalizar las pruebas, en cualquier modo, incluye este cuadro resumen, con una fila por fase:
+
+| Tipo de prueba | Herramienta | Alcance: qué se probó | Resultados |
+|----------------|-------------|-----------------------|------------|
+| API | pytest + httpx | <resumen breve> | <ejecutadas, aprobadas, fallidas, omitidas y bugs> |
+| Funcionales | Playwright | <resumen breve> | <ídem> |
+| Carga | k6 | <resumen breve> | <ídem, con p95 y tasa de error> |
+
+El alcance describe en una o dos frases los comportamientos probados, no solo la cantidad de casos. Los resultados son los de la ejecución real. Una fase saltada o no ejecutada figura igual, con el motivo.
