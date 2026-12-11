@@ -46,15 +46,40 @@ Casos omitidos, `@pendiente` o que no pudiste ejecutar no cuentan como aprobados
 
 ## Modo solo ejecutar
 
-Corres las pruebas que ya existen, en el mismo orden: **1. API** (`app/test/api/`), **2. Funcionales** (`app/test/functional/`), **3. Carga** (`app/test/load/`), solo las del requerimiento recibido. De cada skill usa únicamente las secciones de ejecutar y reportar.
+Corres las pruebas que ya existen, en el mismo orden: **1. API** (`app/test/api/`), **2. Funcionales** (`app/test/functional/`), **3. Carga** (`app/test/load/`), solo las del requerimiento recibido. Ejecútalas con el script `app/test/run-tests.sh` (ver `--help`), no con los comandos de cada skill. De las skills usa únicamente las secciones de reportar.
 
 **No crees ni modifiques casos de prueba ni código de pruebas.** Si una prueba falla por un error propio, no la corrijas: infórmalo, sin crear un bug, y cuéntala como no aprobada.
 
 1. Antes de ejecutar nada, revisa qué pruebas hay en cada fase y qué casos no tienen automatización.
-2. Pide **una única aprobación** para las tres fases: muestra qué se ejecutará, qué falta, que `reset` borra los datos locales, y pregunta si ante un fallo continúas con la fase siguiente o te detienes.
-3. Con el ok, ejecuta las fases sin volver a pedir aprobación. Si hay un fallo por un defecto de la aplicación, crea el bug, cambia los estados a `Bloqueada` como en el punto 6 de `Fases` y haz lo que se decidió en el ok.
+2. Pide **una única aprobación** para las tres fases: muestra qué se ejecutará, qué falta, que las pruebas de API y funcionales borran los usuarios de la base local, y pregunta si la carga es solo `smoke` o también `load`, y si ante un fallo continúas con la fase siguiente o te detienes.
+3. Con el ok, ejecuta sin volver a pedir aprobación. Usa `-y` solo porque el usuario ya aprobó el borrado:
+   - **Continuar ante fallos:** `app/test/run-tests.sh <requerimiento> -y`
+   - **Detenerse ante fallos:** una llamada por fase, en orden, con `--solo api`, `--solo funcionales` y `--solo carga`.
+   - **Carga `load`:** si se aprobó y `smoke` pasó, ejecuta además `--solo carga --carga load`.
+4. Toma los resultados de la carpeta de evidencias que imprime el script, no de `app/test/*/reportes/`, que puede tener datos de ejecuciones anteriores. Si hay un fallo por un defecto de la aplicación, crea el bug y cambia los estados a `Bloqueada` como en el punto 6 de `Fases`.
+
+Si el script no puede ejecutarse, informa el error y pregunta cómo proceder.
 
 Una fase sin pruebas o con casos sin automatizar no cuenta como aprobada: indícalo en el cierre y sugiere ejecutar el modo completo. Si ninguna fase tiene pruebas, informa y termina sin cambiar estados.
+
+## Evidencias
+
+Guarda las evidencias de **toda** prueba ejecutada, apruebe o falle, en cualquier modo. Cada ejecución usa una carpeta nueva en la raíz del proyecto, sin sobrescribir las anteriores:
+
+```
+evidencias/<requerimiento>/<AAAA-MM-DD_HHMMSS>/
+├── resumen.txt
+├── api/           # consola.log y resultados.xml (JUnit)
+├── funcionales/   # consola.log, resultados.xml, reporte HTML, capturas y trazas
+└── carga/         # log y resumen JSON de cada script
+```
+
+- **Solo ejecutar:** `run-tests.sh` crea la carpeta y guarda todo. Cada llamada genera una carpeta propia; conserva e informa todas.
+- **Modo completo:** guarda la misma estructura al terminar cada fase, antes de ejecutar otra cosa. API: salida de pytest y `--junitxml`. Funcionales: `--trace on` y la variable `SCREENSHOTS=on`. Carga: salida de k6 y `--summary-export`. Si repites una ejecución, conserva también la que falló.
+
+Las evidencias de cada bug siguen además en `reportes_de_bugs/evidencias/<ID>/`.
+
+Guarda solo evidencias de ejecuciones reales y oculta contraseñas y tokens en los logs. Si no pudiste obtener alguna, indícalo en el cierre.
 
 ## Re-prueba
 
@@ -62,14 +87,22 @@ Tras la corrección de un bug, ejecuta de nuevo las tres fases, también las que
 
 ## Cierre
 
-Cambia el requerimiento y sus historias a `Completada` **solo si** todas las fases aplicables se ejecutaron y todas las pruebas pasaron. Informa el resultado por fase, los bugs y el estado final.
+Cambia el requerimiento y sus historias a `Completada` **solo si** todas las fases aplicables se ejecutaron y todas las pruebas pasaron. Informa el resultado por fase, los bugs, el estado final y la ruta de la carpeta de evidencias.
 
 Al finalizar las pruebas, en cualquier modo, incluye este cuadro resumen, con una fila por fase:
 
 | Tipo de prueba | Herramienta | Alcance: qué se probó | Resultados |
 |----------------|-------------|-----------------------|------------|
-| API | pytest + httpx | <resumen breve> | <ejecutadas, aprobadas, fallidas, omitidas y bugs> |
+| API | pytest + httpx | <resumen breve> | Casos ejecutados: <#> · aprobados: <#> · fallidos: <#> · bugs: <# e IDs> |
 | Funcionales | Playwright | <resumen breve> | <ídem> |
-| Carga | k6 | <resumen breve> | <ídem, con p95 y tasa de error> |
+| Carga | k6 | <resumen breve> | <ídem> |
 
-El alcance describe en una o dos frases los comportamientos probados, no solo la cantidad de casos. Los resultados son los de la ejecución real. Una fase saltada o no ejecutada figura igual, con el motivo.
+La columna `Resultados` es un texto breve con esos cuatro datos y solo lo necesario para entenderlos; no la dividas en más columnas.
+
+**Todas las cifras corresponden solo a la ejecución que informas.** No sumes ni copies datos de ejecuciones, reportes o bugs anteriores.
+
+- **Caso de prueba:** se cuenta una vez por ID (`TC-...`), aunque corra con varios datos o viewports; falla si falla cualquiera de sus variantes. Los totales de `resumen.txt` y del XML cuentan ejecuciones, no casos: agrúpalos por ID.
+- **Bugs encontrados:** defectos que se manifestaron en esta ejecución, nuevos o ya reportados que se reprodujeron.
+- Si repetiste una ejecución para corregir un error de la prueba, cuenta la última.
+
+El alcance describe en una o dos frases los comportamientos probados. Una fase saltada o no ejecutada figura igual, con 0 en las cifras y el motivo. En `Resultados` agrega los casos omitidos, si los hubo, y para carga el p95 y la tasa de error.

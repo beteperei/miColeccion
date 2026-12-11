@@ -14,7 +14,8 @@ export default defineConfig({
   ],
   use: {
     baseURL: BASE_URL,
-    screenshot: 'only-on-failure',
+    // run-tests.sh pide capturas también de los casos aprobados.
+    screenshot: process.env.SCREENSHOTS === 'on' ? 'on' : 'only-on-failure',
     trace: 'retain-on-failure',
   },
   projects: [
