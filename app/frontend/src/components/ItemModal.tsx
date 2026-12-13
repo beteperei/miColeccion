@@ -1,7 +1,6 @@
 import { type FormEvent, useRef, useState } from "react";
-import { createItem } from "../items/api";
+import { CATEGORIES, createItem } from "../items/api";
 
-const CATEGORIES = ["Figuras", "Cómics", "Cartas", "Videojuegos", "Otros"];
 // Las mismas reglas del backend, aplicadas al elegir el archivo.
 const ALLOWED_IMAGE = /\.(jpe?g|png|webp)$/i;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;

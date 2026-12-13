@@ -20,5 +20,14 @@ def create(client: httpx.Client, fields: dict, image: tuple = None, token: str =
     return client.post(url, files=parts, headers=headers, timeout=60)
 
 
+def list_(client: httpx.Client, token: str = None, params=None, headers: dict = None,
+          query: str = None) -> httpx.Response:
+    """GET /api/items. `query` es una cadena ya codificada, para enviarla tal cual."""
+    if headers is None:
+        headers = bearer(token) if token else {}
+    url = f"{ITEMS}?{query}" if query is not None else ITEMS
+    return client.get(url, params=params, headers=headers)
+
+
 def get_file(client: httpx.Client, image_url: str) -> httpx.Response:
     return client.get(image_url)

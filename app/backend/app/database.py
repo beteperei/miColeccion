@@ -1,6 +1,6 @@
 """Acceso a la base de datos y creacion de tablas."""
 
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import DeclarativeBase
 
 from app.config import Settings
@@ -15,5 +15,8 @@ def build_engine(settings: Settings) -> Engine:
 
 
 def create_tables(engine: Engine) -> None:
-    """Crea las tablas que faltan; las existentes y sus datos no se modifican."""
+    """Crea la extension y las tablas que faltan; los datos existentes no se modifican."""
+    with engine.begin() as connection:
+        # La busqueda y el orden de los items ignoran las tildes (RF-03).
+        connection.execute(text("CREATE EXTENSION IF NOT EXISTS unaccent"))
     Base.metadata.create_all(engine)

@@ -11,6 +11,11 @@
 | HU-RF02-01 | Implementada | CA-01 a CA-22 | |
 | HU-RF02-02 | Implementada | CA-01 a CA-15 | |
 | HU-RF02-03 | Implementada | CA-01 a CA-15 | |
+| HU-RF03-01 | Implementada | CA-01 a CA-11 | |
+| HU-RF03-02 | Implementada | CA-01 a CA-05 | |
+| HU-RF03-03 | Implementada | CA-01 a CA-12 | |
+| HU-RF03-04 | Implementada | CA-01 a CA-15 | |
+| HU-RF03-05 | Implementada | CA-01 a CA-08 | |
 
 ## Decisiones
 
@@ -51,10 +56,20 @@
 | D-33 | HU-RF02-01, OBS-42 | Cada salto de línea de `description` se convierte en `\n` antes de contar y guardar | Decisión del usuario |
 | D-34 | HU-RF02-03, OBS-37 | La interfaz descarta al seleccionarlo un archivo con otra extensión o de más de 5 MB | Decisión del usuario |
 | D-35 | HU-RF02-02, OBS-43 | Máximo 25 000 000 de píxeles; se comprueba con las medidas de la cabecera, antes de decodificar | Decisión del usuario |
+| D-36 | RF-03 | RF-03 se implementa antes que RF-06 | Decisión del usuario. Sus casos funcionales usan `POST /api/test/reset`, que llega con RF-06 |
+| D-37 | HU-RF03-01, HU-RF03-03 | Búsqueda y orden con la extensión `unaccent` de PostgreSQL, creada al arrancar | Decisión del usuario. Funciona sobre los datos existentes |
+| D-38 | HU-RF03-03 | La búsqueda usa `strpos`, no `LIKE`, y el orden usa la intercalación `C` sobre el nombre normalizado, con `id` como desempate | `unaccent` puede convertir caracteres en `%` o `_`; el orden no depende de la configuración regional de la imagen |
+| D-39 | HU-RF03-01 CA-11 | `page` y `limit` solo admiten dígitos; vacío, `1.0`, `+1` o con espacios reciben `422` | Decisión del usuario |
+| D-40 | HU-RF03-04, HU-RF03-05 | Al paginar, buscar o filtrar se conservan las tarjetas y métricas anteriores con "Cargando..."; las respuestas atrasadas se cancelan | Decisión del usuario |
+| D-41 | HU-RF03-05 | Búsqueda, categoría, página y tamaño viven en el estado del componente, no en la URL | Decisión del usuario: al recargar vuelven los valores por defecto |
+| D-42 | HU-RF03-04 CA-03 | `btn-view-showcase` solo navega a `/showcase/{username}`, que queda en blanco hasta RF-05 | Decisión del usuario |
+| D-43 | HU-RF03-04 CA-10 | Ante un error se ocultan métricas y tarjetas; los filtros siguen visibles y cambiarlos reintenta | No mostrar datos desfasados junto al error |
+| D-44 | HU-RF03-04 | "Anterior" y "Siguiente" se deshabilitan mientras se carga | Evita pedir una página inexistente con dos clics seguidos |
 
 ## Pendiente para otros requerimientos
 
+- **QA, pruebas de RF-01:** TC-RF01-01-019 y TC-RF01-02-013 cuentan todas las peticiones a `/api/` tras el doble clic; desde RF-03 el dashboard hace `GET /api/items` al cargar y fallan. Se envía un solo `POST`: los casos deben contar solo ese.
 - **RF-06:** reutilizar `User`, `Item` (`backend/app/models.py`) y `hash_password` (`app/auth/security.py`) en el `seed`. El `reset` debe truncar `items` y `users` juntas.
 - **RF-05:** la vitrina de un usuario inactivo responde `404` (OBS-46).
-- **RF-03 y RF-04:** proteger los endpoints con `current_user` (`app/auth/dependencies.py`).
+- **RF-04:** proteger los endpoints con `current_user` (`app/auth/dependencies.py`). Al eliminar el último ítem de una página, el dashboard debe retroceder a la anterior.
 - **Mantenimiento:** Starlette marca como obsoleto el uso de `httpx` en su `TestClient` (propone `httpx2`). Las pruebas pasan; revisarlo al actualizar dependencias.

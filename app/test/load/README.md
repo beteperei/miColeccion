@@ -16,7 +16,7 @@ docker run --rm -v "$PWD:/load" -w /load grafana/k6 run -e SCENARIO=smoke \
   --summary-export=reportes/register-smoke.json scripts/register.js
 ```
 
-Cambia `register` por `login` para el otro endpoint. Ejecuta primero `smoke` y no lances dos scripts a la vez.
+Cambia `register` por `login`, `items` (`POST /api/items`) o `inventario` (`GET /api/items`) para los demás endpoints. Ejecuta primero `smoke` y no lances dos scripts a la vez.
 
 Umbrales (aprobados por el usuario, no están en los requerimientos): p95 < 1000 ms y errores < 1 %.
 

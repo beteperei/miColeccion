@@ -23,6 +23,16 @@ export function hasSession(): boolean {
   return false;
 }
 
+/** Nombre del usuario segun el token; vacio si no hay uno legible. */
+export function getUsername(): string {
+  try {
+    const { username } = decodePart(getToken()?.split(".")[1] ?? "");
+    return typeof username === "string" ? username : "";
+  } catch {
+    return "";
+  }
+}
+
 function isCurrent(token: string): boolean {
   const parts = token.split(".");
   if (parts.length !== 3) return false;

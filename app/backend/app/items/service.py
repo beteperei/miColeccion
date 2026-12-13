@@ -1,8 +1,10 @@
-"""Reglas de creacion de items."""
+"""Reglas de creacion y consulta de items."""
 
+from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 
+from sqlalchemy import ColumnElement, false, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import storage
@@ -52,6 +54,69 @@ def create_item(
             storage.delete_upload(uploads_dir, image_url)
         raise
     return item
+
+
+@dataclass(frozen=True)
+class Inventory:
+    """Una pagina de items y las metricas de todo el inventario del usuario."""
+
+    total_items: int
+    total_investment: Decimal
+    items: list[Item]
+    total_results: int
+
+
+def list_items(
+    sessions: sessionmaker[Session],
+    *,
+    user_id: int,
+    search: str,
+    category: str,
+    page: int,
+    limit: int,
+) -> Inventory:
+    owned = Item.user_id == user_id
+    conditions = [owned]
+    if category:
+        conditions.append(Item.category == category)
+    if text := search.strip():
+        conditions.append(_name_contains(text))
+    offset = (page - 1) * limit
+
+    with sessions() as session:
+        # Las metricas no dependen de la busqueda, la categoria ni la pagina.
+        total_items, total_investment = session.execute(
+            select(
+                func.coalesce(func.sum(Item.quantity), 0),
+                func.coalesce(func.sum(Item.cost_price * Item.quantity), 0),
+            ).where(owned)
+        ).one()
+        total_results = session.scalar(select(func.count()).select_from(Item).where(*conditions))
+        items = []
+        # Fuera de rango no se consulta: un `page` enorme desbordaria el OFFSET.
+        if offset < total_results:
+            query = (
+                select(Item)
+                .where(*conditions)
+                .order_by(_plain(Item.name).collate("C"), Item.id)
+                .offset(offset)
+                .limit(limit)
+            )
+            items = list(session.scalars(query))
+    return Inventory(total_items, total_investment, items, total_results)
+
+
+def _plain(value) -> ColumnElement[str]:
+    """Texto sin tildes ni mayusculas (la enie equivale a n)."""
+    return func.lower(func.unaccent(value))
+
+
+def _name_contains(text: str) -> ColumnElement[bool]:
+    # PostgreSQL no admite el caracter nulo: ningun nombre puede contenerlo.
+    if "\x00" in text:
+        return false()
+    # strpos y no LIKE: `%`, `_` y `\` se buscan como texto.
+    return func.strpos(_plain(Item.name), _plain(text)) > 0
 
 
 def _store_image(uploads_dir: Path, image: tuple[str, bytes] | None) -> str:

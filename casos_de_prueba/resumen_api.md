@@ -98,3 +98,47 @@ Los IDs se abrevian: `01-001` es `TC-API-RF02-01-001`.
 - `quantity` con espacios o signo responde 422 (01-030).
 - Un campo adicional como `user_id` se ignora (01-026).
 - Con extensión y peso inválidos vale cualquiera de los dos mensajes 400 (02-016).
+
+## RF-03
+
+Los IDs se abrevian: `01-001` es `TC-API-RF03-01-001`.
+
+| Historia | Criterio | Casos |
+|----------|----------|-------|
+| HU-RF03-01 | CA-01, CA-05 | 01-001 |
+| HU-RF03-01 | CA-02 | 01-002, 01-003 |
+| HU-RF03-01 | CA-03 | 01-004 |
+| HU-RF03-01 | CA-04 | 01-005, 01-006 |
+| HU-RF03-01 | CA-06 | 01-007, 01-013 |
+| HU-RF03-01 | CA-07 | 01-008 |
+| HU-RF03-01 | CA-08 | 01-009 |
+| HU-RF03-01 | CA-09 | 01-010, 01-013 |
+| HU-RF03-01 | CA-10 | 01-011 |
+| HU-RF03-01 | CA-11 | 01-006, 01-012, 01-014 |
+| HU-RF03-02 | CA-01 | 02-001, 02-006 |
+| HU-RF03-02 | CA-02 | 02-002, 02-006 |
+| HU-RF03-02 | CA-03 | 02-003 |
+| HU-RF03-02 | CA-04 | 02-004 |
+| HU-RF03-02 | CA-05 | 02-005 |
+| HU-RF03-03 | CA-01 | 03-001, 03-014 |
+| HU-RF03-03 | CA-02 | 03-002, 03-014, 03-015 |
+| HU-RF03-03 | CA-03 | 03-003 |
+| HU-RF03-03 | CA-04 | 03-004 |
+| HU-RF03-03 | CA-05 | 03-005 |
+| HU-RF03-03 | CA-06, CA-12 | 03-006 |
+| HU-RF03-03 | CA-07 | 03-007 |
+| HU-RF03-03 | CA-08 | 03-008 |
+| HU-RF03-03 | CA-09 | 03-009 |
+| HU-RF03-03 | CA-10 | 03-010, 03-012, 03-013 |
+| HU-RF03-03 | CA-11 | 03-011, 03-015 |
+
+### Fuera del nivel de API
+- HU-RF03-04 y HU-RF03-05: los criterios son de interfaz; no tienen casos de API.
+
+### Fuera de alcance (decisión del usuario)
+- Parámetro repetido (por ejemplo, dos `category`).
+- Longitud máxima de `search`.
+- Orden entre nombres que difieren en espacios, dígitos o símbolos.
+
+### Definiciones del usuario (aún no registradas en el requerimiento)
+- `page=` o `limit=` vacíos responden 422 (01-014).

@@ -1,23 +1,24 @@
 # Resultado de pruebas funcionales
-Fecha: 2026-12-10 · URL: http://localhost:5173 · Navegador: Chromium 159.0.8154.6 · Requerimiento: RF-02 · Modo: completo
+Fecha: 2026-12-11 · URL: http://localhost:5173 · Navegador: Chromium 159.0.8154.6 (Playwright 1.65.2) · Requerimiento: RF-03 · Modo: completo
 
-45 de 45 casos. Dos ejecuciones completas con el mismo resultado.
+Dos ejecuciones completas con el mismo resultado (146 variantes de 49 casos).
 
 | Viewport | Ejecutados | Aprobados | Fallidos | Omitidos |
 |----------|------------|-----------|----------|----------|
-| 1920x1080 | 122 | 122 | 0 | 0 |
-| 375x812 | 122 | 122 | 0 | 0 |
+| 1920x1080 | 75 | 75 | 0 | 0 |
+| 375x812 | 71 | 71 | 0 | 0 |
+
+Los casos TC-RF03-04-005 y 04-006 fijan sus dos resoluciones y corren una sola vez, en el proyecto de escritorio.
 
 ## Defectos
 Ninguno.
 
 ## Casos sin automatizar
-Ninguno.
+Los 49 casos están automatizados.
 
 ## Condiciones de la ejecución
-- Sin `POST /api/test/reset` (RF-06): la tabla `users` se vació por SQL antes de cada prueba (los ítems se borran en cascada), con autorización del usuario.
-- En los rechazos se comprueba además en la base de datos que no se creó ningún ítem (pedido por el usuario).
-- De `/uploads` se borran solo los archivos creados por las pruebas.
+- Sin `POST /api/test/reset` (RF-06): la tabla `users` se vació por SQL antes de cada prueba, con autorización del usuario.
+- TC-RF03-04-003 solo comprueba la dirección `/showcase/ana_01` y que no se abra otra pestaña: la vitrina pertenece a RF-05.
 
 ## Evidencias
-`evidencias/rf_02_creaci_n_de_tems_y_subida_de_im_genes/2026-12-10_215554/` y `2026-12-10_215912/`.
+`evidencias/rf_03_dashboard_privado_m_tricas_y_filtros/2026-12-11_113621/funcionales/`

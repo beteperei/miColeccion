@@ -230,7 +230,7 @@ test('TC-RF01-01-019 - Enviar una sola solicitud al pulsar dos veces el botón d
     await expect(registerPage.submit).toBeDisabled();
     await expect(registerPage.error).toBeHidden();
     await expect(page).toHaveURL('/dashboard');
-    expect(requests).toHaveLength(1);
+    expect(requests.filter((request) => request.method() === 'POST')).toHaveLength(1);
   });
 
 for (const failure of FAILURES) {

@@ -158,8 +158,13 @@ k6_run() { # <script> <carpeta de salida>
 
 fase_carga() {
   local casos="$RAIZ/casos_de_prueba/$REQ/carga" salida="$EVIDENCIAS/carga" scripts script codigo
-  # El script de cada caso se llama como el último tramo de su endpoint.
-  scripts="$(grep -rhoE 'Carga de [A-Z]+ /[^[:space:]]+' "$casos" 2>/dev/null | sed 's|.*/||' | sort -u)"
+  # El script de cada archivo es el de su línea "# Script: <nombre>"; sin ella, el último tramo de su endpoint.
+  scripts="$(for f in "$casos"/*.feature; do
+    [ -f "$f" ] || continue
+    script="$(sed -n 's/^# Script: *//p' "$f" | head -1)"
+    if [ -n "$script" ]; then echo "$script"
+    else grep -hoE 'Carga de [A-Z]+ /[^[:space:]]+' "$f" | sed 's|.*/||'; fi
+  done | sort -u)"
   [ -n "$scripts" ] || { sin_ejecutar carga "no hay casos de carga para este requerimiento"; return; }
   mkdir -p "$salida"
   for script in $scripts; do

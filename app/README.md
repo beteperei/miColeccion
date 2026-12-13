@@ -6,7 +6,8 @@
 |----|---------------|--------|-----------|
 | RNF-01 | Arquitectura, infraestructura y calidad | Listo para pruebas | HU-RNF01-01, HU-RNF01-02, HU-RNF01-03 |
 | RF-01 | Registro y autenticación de usuarios | Completada (CA-24 y CA-19 nuevos: listos para pruebas) | HU-RF01-01, HU-RF01-02, HU-RF01-03 |
-| RF-02 | Creación de ítems y subida de imágenes | Listo para pruebas | HU-RF02-01, HU-RF02-02, HU-RF02-03 |
+| RF-02 | Creación de ítems y subida de imágenes | Completada | HU-RF02-01, HU-RF02-02, HU-RF02-03 |
+| RF-03 | Dashboard privado, métricas y filtros | Listo para pruebas | HU-RF03-01 a HU-RF03-05 |
 
 Los endpoints de soporte para QA (`/api/test/reset`, `/api/test/seed` y `/api/health`) llegan con RF-06. El detalle de la implementación está en [IMPLEMENTACION.md](IMPLEMENTACION.md).
 
@@ -63,7 +64,7 @@ curl -i http://localhost:8000/api/auth/register -H 'Content-Type: application/js
   -d '{"username":"ana_01","email":"ana@example.com","password":"Clave123"}'
 ```
 
-Tras registrarse o iniciar sesión se llega a `/dashboard`, provisional hasta RF-03, con los botones para agregar un ítem y cerrar sesión. El token (24 horas) se guarda en `localStorage` con la clave `access_token`.
+Tras registrarse o iniciar sesión se llega a `/dashboard`. El token (24 horas) se guarda en `localStorage` con la clave `access_token`.
 
 Si la base de datos se creó antes de RF-02, hay que añadir dos columnas a `users` (o recrear los volúmenes con `docker compose down -v`, que borra los datos):
 
@@ -92,6 +93,20 @@ curl -i http://localhost:8000/api/items -H "Authorization: Bearer $TOKEN" \
 
 - `category`: `Figuras`, `Cómics`, `Cartas`, `Videojuegos` u `Otros`.
 - `image`: JPG, PNG o WebP válido, de hasta 5 MB y 25 000 000 de píxeles. Se sirve en `/static/<uuid>.<ext>`.
+
+## Dashboard e inventario
+
+`/dashboard` muestra el total de piezas, la inversión total y las tarjetas de los ítems propios, con búsqueda por nombre, filtro por categoría y páginas de 5, 10, 25 o 50. "Ver mi vitrina" lleva a `/showcase/{username}`, en blanco hasta RF-05.
+
+| Endpoint | Parámetros opcionales | Respuestas |
+|----------|-----------------------|------------|
+| `GET /api/items` (con `Authorization: Bearer <token>`) | `search`, `category`, `page` (1), `limit` (5, 10, 25 o 50; 10) | `200`, `401`, `422` |
+
+```bash
+curl "http://localhost:8000/api/items?search=goku&category=Figuras&page=1&limit=10" -H "Authorization: Bearer $TOKEN"
+```
+
+La búsqueda ignora mayúsculas y tildes, y las métricas se calculan sobre todo el inventario. El backend crea al arrancar la extensión `unaccent` de PostgreSQL; no hace falta recrear los volúmenes.
 
 ## Pruebas del backend
 
