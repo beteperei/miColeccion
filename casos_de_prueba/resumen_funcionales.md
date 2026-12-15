@@ -198,6 +198,34 @@
 | HU-RF04-04 | CA-08 | TC-RF04-04-008 | Límite | Medio |
 | HU-RF04-04 | CA-09 | TC-RF04-04-009 | Negativo | Alto |
 | HU-RF04-04 | CA-10 | TC-RF04-04-010 | Positivo | Medio |
+| HU-RF05-02 | CA-01 | TC-RF05-02-001 | Positivo | Medio |
+| HU-RF05-02 | CA-02 | TC-RF05-02-002 | Positivo | Medio |
+| HU-RF05-02 | CA-03 | TC-RF05-02-003 | Positivo | Medio |
+| HU-RF05-02 | CA-04 | TC-RF05-02-006 | Positivo | Alto |
+| HU-RF05-02 | CA-05 | TC-RF05-02-007 | Positivo | Medio |
+| HU-RF05-02 | CA-06 | TC-RF05-02-006 | Positivo | Alto |
+| HU-RF05-02 | CA-07 | Sin caso funcional | - | - |
+| HU-RF05-02 | CA-08 | Sin caso funcional | - | - |
+| HU-RF05-02 | CA-09 | Sin caso funcional | - | - |
+| HU-RF05-02 | CA-10 | TC-RF05-02-001 | Positivo | Medio |
+| HU-RF05-02 | CA-11 | TC-RF05-02-002, TC-RF05-02-003 | Positivo | Medio |
+| HU-RF05-02 | CA-12 | TC-RF05-02-004 | Negativo | Medio |
+| HU-RF05-02 | CA-13 | TC-RF05-02-005 | Negativo | Alto |
+| HU-RF05-03 | CA-01 | TC-RF05-03-001 | Positivo | Alto |
+| HU-RF05-03 | CA-02 | TC-RF05-03-002 | Positivo | Alto |
+| HU-RF05-03 | CA-03 | TC-RF05-03-003, TC-RF05-03-016 | Positivo, Negativo | Alto |
+| HU-RF05-03 | CA-04 | TC-RF05-03-004 | Límite | Bajo |
+| HU-RF05-03 | CA-05 | TC-RF05-03-005 | Negativo | Alto |
+| HU-RF05-03 | CA-06 | TC-RF05-03-006 | Positivo | Medio |
+| HU-RF05-03 | CA-07 | TC-RF05-03-007 | Negativo | Medio |
+| HU-RF05-03 | CA-08 | TC-RF05-03-008 | Negativo | Alto |
+| HU-RF05-03 | CA-09 | TC-RF05-03-009 | Positivo | Medio |
+| HU-RF05-03 | CA-10 | TC-RF05-03-010 | Límite | Medio |
+| HU-RF05-03 | CA-11 | TC-RF05-03-011 | Positivo | Medio |
+| HU-RF05-03 | CA-12 | TC-RF05-03-012 | Positivo | Bajo |
+| HU-RF05-03 | CA-13 | TC-RF05-03-013 | Negativo | Medio |
+| HU-RF05-03 | CA-14 | TC-RF05-03-014 | Positivo | Medio |
+| HU-RF05-03 | CA-15 | TC-RF05-03-015 | Límite | Bajo |
 
 ## Totales
 
@@ -234,7 +262,15 @@ Ninguno.
 
 - HU-RF04-01 y HU-RF04-02 no tienen interfaz de usuario propia: `PUT` y `DELETE /api/items/{id}` (403, 404, 422, 400, 401, precedencia, borrado de archivos en `/uploads`, `id` inválido) se verifican en las pruebas de API. Sus efectos visibles se cubren desde HU-RF04-03 y HU-RF04-04.
 
+### HU-RF05-01 y HU-RF05-04 (RF-05)
+
+- HU-RF05-01 no tiene interfaz de usuario propia: `GET /api/showcase/{username}` (campos exactos de la respuesta, ausencia de `cost_price`, 404, paginación, valores de `page` y `limit`, orden, normalización del `username`) se verifica en las pruebas de API; sus efectos visibles se cubren desde HU-RF05-03.
+- HU-RF05-04 es de rendimiento y se verifica en las pruebas de carga. Requiere RF-06 (`seed`) implementado antes de automatizarlas.
+
 ### Cubierto solo en parte desde la interfaz
+
+- HU-RF05-02/CA-01 a CA-03: el cuerpo de `GET` y `PUT /api/me/showcase-settings` se verifica en las pruebas de API; la interfaz cubre el valor del interruptor.
+- HU-RF05-02/CA-07 a CA-09: `401` sin token, aislamiento entre usuarios y `422` por valor inválido solo se verifican en las pruebas de API.
 
 - HU-RF03-01/CA-04, CA-05 y CA-08: el cuerpo del `401`, los campos de cada ítem que no se muestran en la tarjeta y los campos de paginación de la respuesta se verifican en las pruebas de API.
 - HU-RF02-01/CA-01: la persistencia y el `user_id` del ítem se verifican en las pruebas de API; la interfaz no lista ítems hasta RF-03.
@@ -257,3 +293,4 @@ Ninguno.
 - RF-02 requiere archivos de prueba JPEG, PNG, WebP y GIF reales, PNG de 5242879, 5242880, 5242881 y 20971520 bytes y un JPEG con EXIF GPS.
 - RF-04 requiere crear ítems con `POST /api/items`, un PNG de 5242880 y uno de 5242881 bytes, y un `foto.gif`.
 - Los casos de RF-04 que simulan 403, 500, falta de conexión o demoras requieren interceptar la red del navegador; los de token vencido requieren conocer `JWT_SECRET`.
+- Los casos de RF-05 que simulan demoras, errores `500`, falta de conexión o `401` requieren interceptar la red del navegador; los de usuarios inactivos requieren modificar `users.is_active`; los de 120 ítems usan `POST /api/test/seed`; los de diseño responsivo requieren Chromium con `1920x1080` y `375x812`.
