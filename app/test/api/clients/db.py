@@ -93,3 +93,9 @@ def start_app_once(database: str) -> None:
               "with TestClient(create_app()):\n    pass\n")
     _compose("run", "--rm", "-T", "--no-deps", "-e", f"POSTGRES_DB={database}",
              "backend", "python", "-c", script)
+
+
+def show_quantity(username: str) -> bool:
+    """Valor guardado de show_quantity, para comprobar que un rechazo no lo cambió."""
+    name = username.replace("'", "''")
+    return _psql(f"select show_quantity from users where username = '{name}'") == "t"

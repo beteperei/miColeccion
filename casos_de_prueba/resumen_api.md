@@ -159,3 +159,19 @@ Casos en `casos_de_prueba/rf_04_edici_n_y_eliminaci_n_de_tems/api/`. Los escenar
 
 ### Pendientes
 - Ninguno `@pendiente`. Sin `POST /api/test/reset` (RF-06) los datos se reinician por SQL (`ALLOW_DB_TRUNCATE=1`).
+
+## RF-05: Vitrina pública (Showcase)
+
+Casos en `casos_de_prueba/rf_05_vitrina_p_blica_showcase/api/`. Los escenarios con tabla `Ejemplos` son un solo caso. Todos los CA de HU-RF05-01 (CA-01 a CA-16) y los de API de HU-RF05-02 (CA-01 a CA-09) tienen caso.
+
+| Historia | Criterio | Casos |
+|----------|----------|-------|
+| HU-RF05-01 | CA-01 a CA-16 | 01-001 a 01-016, en el mismo orden |
+| HU-RF05-01 | CA-03 (description null) | 01-017 |
+| HU-RF05-02 | CA-01 a CA-09 | 02-001 a 02-010 (CA-07 = 02-007 y 02-008, esta última con tokens alterado, vencido e inactivo) |
+
+### Fuera del nivel de API
+- HU-RF05-02 CA-10 a CA-13, HU-RF05-03: interfaz. HU-RF05-04: carga.
+
+### Pendientes
+- Ninguno `@pendiente`. Sin `POST /api/test/reset` ni `/seed` (RF-06) los datos se reinician por SQL (`ALLOW_DB_TRUNCATE=1`) y los 120 ítems se crean con `POST /api/items`.

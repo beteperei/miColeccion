@@ -1,6 +1,6 @@
 # RF-05: Vitrina Pública (Showcase)
 
-**Estado:** Listo para pruebas
+**Estado:** Completada
 
 ## 1. Descripción
 El sistema debe proveer una vista pública tipo galería accesible mediante URL única por usuario, diseñada para compartir y presumir las piezas seleccionadas sin necesidad de iniciar sesión.
