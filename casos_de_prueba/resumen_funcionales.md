@@ -171,17 +171,45 @@
 | HU-RF03-05 | CA-06 | TC-RF03-05-006 | Positivo | Alto |
 | HU-RF03-05 | CA-07 | TC-RF03-05-007 | Positivo | Medio |
 | HU-RF03-05 | CA-08 | TC-RF03-05-008 | Positivo | Medio |
+| HU-RF04-03 | CA-01 | TC-RF04-03-001 | Positivo | Medio |
+| HU-RF04-03 | CA-02 | TC-RF04-03-002 | Positivo | Medio |
+| HU-RF04-03 | CA-03 | TC-RF04-03-003, TC-RF04-03-005, TC-RF04-03-009 | Positivo, Límite | Alto |
+| HU-RF04-03 | CA-04 | TC-RF04-03-004 | Positivo | Medio |
+| HU-RF04-03 | CA-05 | TC-RF04-03-006 | Positivo | Alto |
+| HU-RF04-03 | CA-06 | TC-RF04-03-007 | Negativo | Medio |
+| HU-RF04-03 | CA-07 | TC-RF04-03-008 | Negativo | Alto |
+| HU-RF04-03 | CA-08 | TC-RF04-03-010 | Límite | Alto |
+| HU-RF04-03 | CA-09 | TC-RF04-03-011 | Positivo | Alto |
+| HU-RF04-03 | CA-10 | TC-RF04-03-012 | Negativo | Alto |
+| HU-RF04-03 | CA-11 | TC-RF04-03-012 | Negativo | Alto |
+| HU-RF04-03 | CA-12 | TC-RF04-03-013 | Negativo | Medio |
+| HU-RF04-03 | CA-13 | TC-RF04-03-014 | Negativo | Medio |
+| HU-RF04-03 | CA-14 | TC-RF04-03-015 | Negativo | Alto |
+| HU-RF04-03 | CA-15 | TC-RF04-03-016 | Negativo | Medio |
+| HU-RF04-03 | CA-16 | TC-RF04-03-017 | Positivo | Medio |
+| HU-RF04-03 | CA-17 | TC-RF04-03-018 | Negativo | Alto |
+| HU-RF04-04 | CA-01 | TC-RF04-04-001 | Positivo | Medio |
+| HU-RF04-04 | CA-02 | TC-RF04-04-002 | Positivo | Alto |
+| HU-RF04-04 | CA-03 | TC-RF04-04-003 | Positivo | Alto |
+| HU-RF04-04 | CA-04 | TC-RF04-04-004 | Negativo | Alto |
+| HU-RF04-04 | CA-05 | TC-RF04-04-005 | Límite | Medio |
+| HU-RF04-04 | CA-06 | TC-RF04-04-006 | Negativo | Alto |
+| HU-RF04-04 | CA-07 | TC-RF04-04-007 | Negativo | Medio |
+| HU-RF04-04 | CA-08 | TC-RF04-04-008 | Límite | Medio |
+| HU-RF04-04 | CA-09 | TC-RF04-04-009 | Negativo | Alto |
+| HU-RF04-04 | CA-10 | TC-RF04-04-010 | Positivo | Medio |
 
 ## Totales
 
-- Casos: 146
+- Casos: 174
+  - RF-04: 28 (HU-RF04-03: 18, HU-RF04-04: 10)
   - RF-03: 49 (HU-RF03-01: 7, HU-RF03-02: 6, HU-RF03-03: 10, HU-RF03-04: 17, HU-RF03-05: 9)
   - RF-02: 45 (HU-RF02-01: 22, HU-RF02-02: 10, HU-RF02-03: 13)
   - RF-01: 43 (HU-RF01-01: 23, HU-RF01-02: 16, HU-RF01-03: 4)
   - RNF-01: 9 (HU-RNF01-01: 3, HU-RNF01-02: 2, HU-RNF01-03: 4)
-- Positivo: 71
-- Negativo: 42
-- Límite: 33
+- Positivo: 83
+- Negativo: 54
+- Límite: 37
 
 ## Pendientes
 
@@ -201,6 +229,10 @@ Ninguno.
 - HU-RNF01-01/CA-01, CA-03, CA-04, CA-05, CA-06, CA-08, CA-10 y CA-11: son comprobaciones de infraestructura (archivos, contenedores, registros, versiones y conexión a la base de datos) sin interfaz de usuario.
 - HU-RNF01-02/CA-02: comparar el documento OpenAPI con los endpoints implementados corresponde a las pruebas de API.
 - HU-RNF01-03/CA-01: el montaje del volumen y sus permisos no son observables desde la interfaz.
+
+### HU-RF04-01 y HU-RF04-02 (RF-04)
+
+- HU-RF04-01 y HU-RF04-02 no tienen interfaz de usuario propia: `PUT` y `DELETE /api/items/{id}` (403, 404, 422, 400, 401, precedencia, borrado de archivos en `/uploads`, `id` inválido) se verifican en las pruebas de API. Sus efectos visibles se cubren desde HU-RF04-03 y HU-RF04-04.
 
 ### Cubierto solo en parte desde la interfaz
 
@@ -223,3 +255,5 @@ Ninguno.
 - Los casos con usuarios inactivos requieren modificar `users.is_active` en la base de datos.
 - Los casos de RF-02 que comprueban `/uploads` requieren acceso al contenedor `backend`.
 - RF-02 requiere archivos de prueba JPEG, PNG, WebP y GIF reales, PNG de 5242879, 5242880, 5242881 y 20971520 bytes y un JPEG con EXIF GPS.
+- RF-04 requiere crear ítems con `POST /api/items`, un PNG de 5242880 y uno de 5242881 bytes, y un `foto.gif`.
+- Los casos de RF-04 que simulan 403, 500, falta de conexión o demoras requieren interceptar la red del navegador; los de token vencido requieren conocer `JWT_SECRET`.

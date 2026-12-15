@@ -1,6 +1,6 @@
 """Rutas /api/items."""
 
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import (
     APIRouter,
@@ -8,11 +8,14 @@ from fastapi import (
     File,
     Form,
     HTTPException,
+    Path,
     Query,
     Request,
+    Response,
     UploadFile,
     status,
 )
+from fastapi.exceptions import RequestValidationError
 
 from app.auth.dependencies import current_user
 from app.auth.schemas import ErrorResponse
@@ -112,3 +115,118 @@ def create_item(
     except service.InvalidImageError as error:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=str(error)) from None
     return ItemResponse.model_validate(item)
+
+
+FORBIDDEN = "No tienes permiso sobre este ítem"
+NOT_FOUND = "Ítem no encontrado"
+_ITEM_ERRORS = {
+    403: {"model": ErrorResponse, "description": FORBIDDEN},
+    404: {"model": ErrorResponse, "description": NOT_FOUND},
+}
+# El tope evita un desbordamiento del entero de PostgreSQL: un id mayor no puede existir.
+ItemId = Annotated[int, Path(ge=1, le=2_147_483_647)]
+
+
+def owned_item_id(
+    request: Request, item_id: ItemId, user: Annotated[User, Depends(current_user)]
+) -> int:
+    """Precedencia de errores: 401, 422 del id, 404, 403 y despues el resto de la peticion."""
+    try:
+        service.check_ownership(request.app.state.sessions, item_id, user.id)
+    except service.ItemNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=NOT_FOUND) from None
+    except service.ItemForbiddenError:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=FORBIDDEN) from None
+    return item_id
+
+
+async def sent_fields(request: Request) -> dict[str, Any]:
+    """Campos del formulario tal como llegaron: FastAPI no distingue "" de no enviado."""
+    form = await request.form()
+    return dict(form)
+
+
+@router.put(
+    "/{item_id}",
+    response_model=ItemResponse,
+    responses={
+        400: {"model": ErrorResponse, "description": "Imagen no aceptada"},
+        401: {"model": ErrorResponse, "description": "No autenticado"},
+        **_ITEM_ERRORS,
+    },
+)
+def update_item(
+    request: Request,
+    user: Annotated[User, Depends(current_user)],
+    item_id: Annotated[int, Depends(owned_item_id)],
+    sent: Annotated[dict[str, Any], Depends(sent_fields)],
+    name: Annotated[Name | None, Form()] = None,
+    category: Annotated[Category | None, Form()] = None,
+    description: Annotated[Description | None, Form()] = None,
+    cost_price: Annotated[Price | None, Form()] = None,
+    quantity: Annotated[Quantity | None, Form()] = None,
+    is_public: Annotated[BooleanText | None, Form()] = None,
+    image: Annotated[UploadFile | None, File()] = None,
+) -> ItemResponse:
+    """Actualizacion parcial: lo que no se envia (o llega vacio) conserva su valor, salvo
+    `description`, que vacia pasa a null. `quantity` vacia es un error."""
+    if sent.get("quantity") == "":
+        raise RequestValidationError(
+            [{"type": "value_error", "loc": ("body", "quantity"), "msg": "Campo requerido"}]
+        )
+    changes = {
+        field: value
+        for field, value in {
+            "name": name,
+            "category": category,
+            "cost_price": cost_price,
+            "quantity": quantity,
+            "is_public": None if is_public is None else is_public == "true",
+        }.items()
+        if value is not None
+    }
+    if "description" in sent:
+        changes["description"] = description
+    upload = None
+    if image is not None:
+        upload = (image.filename or "", image.file.read(service.MAX_IMAGE_BYTES + 1))
+    try:
+        item = service.update_item(
+            request.app.state.sessions,
+            request.app.state.settings.uploads_dir,
+            item_id=item_id,
+            user_id=user.id,
+            changes=changes,
+            image=upload,
+        )
+    except service.InvalidImageError as error:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail=str(error)) from None
+    except service.ItemNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=NOT_FOUND) from None
+    except service.ItemForbiddenError:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=FORBIDDEN) from None
+    return ItemResponse.model_validate(item)
+
+
+@router.delete(
+    "/{item_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={401: {"model": ErrorResponse, "description": "No autenticado"}, **_ITEM_ERRORS},
+)
+def delete_item(
+    request: Request,
+    user: Annotated[User, Depends(current_user)],
+    item_id: Annotated[int, Depends(owned_item_id)],
+) -> Response:
+    try:
+        service.delete_item(
+            request.app.state.sessions,
+            request.app.state.settings.uploads_dir,
+            item_id=item_id,
+            user_id=user.id,
+        )
+    except service.ItemNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=NOT_FOUND) from None
+    except service.ItemForbiddenError:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail=FORBIDDEN) from None
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

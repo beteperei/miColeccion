@@ -1,9 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { clearToken, getUsername } from "../auth/session";
+import DeleteConfirmModal from "../components/DeleteConfirmModal";
 import ItemCard from "../components/ItemCard";
 import ItemModal from "../components/ItemModal";
-import { CATEGORIES, type InventoryQuery, PAGE_SIZES, SERVER_FAILURE } from "../items/api";
+import {
+  CATEGORIES,
+  deleteItem,
+  type InventoryQuery,
+  type Item,
+  PAGE_SIZES,
+  SERVER_FAILURE,
+} from "../items/api";
 import { formatMoney } from "../items/format";
 import { useInventory } from "../items/useInventory";
 
@@ -18,7 +26,12 @@ const METRIC_VALUE = "text-2xl font-bold text-gray-900 [overflow-wrap:anywhere]"
 export default function Dashboard() {
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<Item | null>(null);
+  // `fromEdit`: el borrado se pidio guardando la edicion con cantidad 0.
+  const [deleting, setDeleting] = useState<{ item: Item; fromEdit: boolean } | null>(null);
+  const [deleteSending, setDeleteSending] = useState(false);
   const [success, setSuccess] = useState("");
+  const [actionError, setActionError] = useState("");
   const [searchText, setSearchText] = useState("");
   const [query, setQuery] = useState<InventoryQuery>({
     search: "",
@@ -40,6 +53,14 @@ export default function Dashboard() {
     return () => clearTimeout(timer);
   }, [searchText]);
 
+  // Si la pagina pedida quedo vacia (se borro su ultimo item), se muestra la ultima que exista.
+  useEffect(() => {
+    if (!inventory || loading || inventory.page !== query.page) return;
+    if (inventory.items.length === 0 && inventory.total_results > 0 && inventory.page > 1) {
+      goToPage(Math.ceil(inventory.total_results / inventory.limit));
+    }
+  }, [inventory, loading, query.page]);
+
   function logout() {
     clearToken();
     navigate("/login", { replace: true });
@@ -47,7 +68,33 @@ export default function Dashboard() {
 
   function openCreate() {
     setSuccess("");
+    setActionError("");
     setCreating(true);
+  }
+
+  function openEdit(item: Item) {
+    setSuccess("");
+    setActionError("");
+    setEditing(item);
+  }
+
+  function askDelete(item: Item, fromEdit: boolean) {
+    setSuccess("");
+    setActionError("");
+    setDeleting({ item, fromEdit });
+  }
+
+  async function confirmDelete() {
+    if (!deleting) return;
+    setDeleteSending(true);
+    const result = await deleteItem(deleting.item.id);
+    setDeleteSending(false);
+    if (result.status === "unauthorized") return logout();
+    if (result.status === "error") setActionError(result.message);
+    // Tambien tras un error: el item puede haber cambiado en otra sesion.
+    if (deleting.fromEdit) setEditing(null);
+    setDeleting(null);
+    setVersion((current) => current + 1);
   }
 
   function goToPage(page: number) {
@@ -142,9 +189,9 @@ export default function Dashboard() {
             Cargando...
           </p>
         )}
-        {failed && (
+        {(failed || actionError) && (
           <p role="alert" data-testid="dashboard-error-msg" className="text-sm text-red-700">
-            {SERVER_FAILURE}
+            {actionError || SERVER_FAILURE}
           </p>
         )}
 
@@ -176,7 +223,12 @@ export default function Dashboard() {
             ) : (
               <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {inventory.items.map((item) => (
-                  <ItemCard key={item.id} item={item} />
+                  <ItemCard
+                    key={item.id}
+                    item={item}
+                    onEdit={() => openEdit(item)}
+                    onDelete={() => askDelete(item, false)}
+                  />
                 ))}
               </ul>
             )}
@@ -221,6 +273,27 @@ export default function Dashboard() {
             setVersion((current) => current + 1);
           }}
           onUnauthorized={logout}
+        />
+      )}
+      {editing && (
+        <ItemModal
+          item={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            setSuccess("Ítem guardado");
+            setVersion((current) => current + 1);
+          }}
+          onUnauthorized={logout}
+          onZeroQuantity={() => askDelete(editing, true)}
+          onStale={() => setVersion((current) => current + 1)}
+        />
+      )}
+      {deleting && (
+        <DeleteConfirmModal
+          sending={deleteSending}
+          onConfirm={() => void confirmDelete()}
+          onCancel={() => setDeleting(null)}
         />
       )}
     </main>

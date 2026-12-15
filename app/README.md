@@ -8,6 +8,7 @@
 | RF-01 | Registro y autenticación de usuarios | Completada (CA-24 y CA-19 nuevos: listos para pruebas) | HU-RF01-01, HU-RF01-02, HU-RF01-03 |
 | RF-02 | Creación de ítems y subida de imágenes | Completada | HU-RF02-01, HU-RF02-02, HU-RF02-03 |
 | RF-03 | Dashboard privado, métricas y filtros | Listo para pruebas | HU-RF03-01 a HU-RF03-05 |
+| RF-04 | Edición y eliminación de ítems | Listo para pruebas | HU-RF04-01 a HU-RF04-04 |
 
 Los endpoints de soporte para QA (`/api/test/reset`, `/api/test/seed` y `/api/health`) llegan con RF-06. El detalle de la implementación está en [IMPLEMENTACION.md](IMPLEMENTACION.md).
 
@@ -107,6 +108,22 @@ curl "http://localhost:8000/api/items?search=goku&category=Figuras&page=1&limit=
 ```
 
 La búsqueda ignora mayúsculas y tildes, y las métricas se calculan sobre todo el inventario. El backend crea al arrancar la extensión `unaccent` de PostgreSQL; no hace falta recrear los volúmenes.
+
+## Edición y eliminación
+
+Cada tarjeta de `/dashboard` tiene "Editar" (`btn-edit-item-{id}`) y "Eliminar" (`btn-delete-item-{id}`). Editar abre el formulario con los datos actuales; si la cantidad se deja en 0, al guardar se pide confirmar el borrado. Eliminar siempre pide confirmación en un modal (`confirm-delete-modal`).
+
+| Endpoint (con `Authorization: Bearer <token>`) | Cuerpo | Respuestas |
+|-----------------------------------------------|--------|------------|
+| `PUT /api/items/{id}` | `multipart/form-data` parcial: los campos de `POST` son todos opcionales y lo no enviado se conserva | `200`, `400` (imagen), `401`, `403`, `404`, `422` |
+| `DELETE /api/items/{id}` | Sin cuerpo | `204`, `401`, `403`, `404`, `422` |
+
+```bash
+curl -X PUT http://localhost:8000/api/items/7 -H "Authorization: Bearer $TOKEN" -F quantity=3 -F is_public=true
+curl -X DELETE http://localhost:8000/api/items/7 -H "Authorization: Bearer $TOKEN" -i
+```
+
+Sin `image` se conserva la foto anterior (no se puede volver al placeholder). Al reemplazar o eliminar, el archivo anterior se borra de `/uploads`, salvo el placeholder. `quantity` 0 en PUT responde `422`.
 
 ## Pruebas del backend
 

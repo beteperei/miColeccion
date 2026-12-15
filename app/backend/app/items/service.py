@@ -119,6 +119,77 @@ def _name_contains(text: str) -> ColumnElement[bool]:
     return func.strpos(_plain(Item.name), _plain(text)) > 0
 
 
+class ItemNotFoundError(Exception):
+    """El item no existe."""
+
+
+class ItemForbiddenError(Exception):
+    """El item es de otro usuario."""
+
+
+def check_ownership(sessions: sessionmaker[Session], item_id: int, user_id: int) -> None:
+    """Lanza ItemNotFoundError si no existe e ItemForbiddenError si es de otro usuario."""
+    with sessions() as session:
+        owner = session.scalar(select(Item.user_id).where(Item.id == item_id))
+    if owner is None:
+        raise ItemNotFoundError
+    if owner != user_id:
+        raise ItemForbiddenError
+
+
+def update_item(
+    sessions: sessionmaker[Session],
+    uploads_dir: Path,
+    *,
+    item_id: int,
+    user_id: int,
+    changes: dict,
+    image: tuple[str, bytes] | None,
+) -> Item:
+    """Actualiza solo las claves de `changes`. Si hay imagen valida reemplaza la anterior y
+    borra su archivo. Si algo falla no cambia el item ni quedan archivos nuevos."""
+    new_url = _store_image(uploads_dir, image) if image and image[1] else None
+    try:
+        with sessions() as session:
+            # El bloqueo evita que dos ediciones simultaneas borren el mismo archivo.
+            item = session.scalar(select(Item).where(Item.id == item_id).with_for_update())
+            if item is None:
+                raise ItemNotFoundError
+            if item.user_id != user_id:
+                raise ItemForbiddenError
+            for field, value in changes.items():
+                setattr(item, field, value)
+            old_url = item.image_url
+            if new_url:
+                item.image_url = new_url
+            session.commit()
+            session.refresh(item)
+    except Exception:
+        if new_url:
+            storage.delete_upload(uploads_dir, new_url)
+        raise
+    if new_url and old_url != storage.PLACEHOLDER_URL:
+        storage.delete_upload(uploads_dir, old_url)
+    return item
+
+
+def delete_item(
+    sessions: sessionmaker[Session], uploads_dir: Path, *, item_id: int, user_id: int
+) -> None:
+    """Borra el item y su archivo de imagen (nunca el placeholder)."""
+    with sessions() as session:
+        item = session.scalar(select(Item).where(Item.id == item_id).with_for_update())
+        if item is None:
+            raise ItemNotFoundError
+        if item.user_id != user_id:
+            raise ItemForbiddenError
+        image_url = item.image_url
+        session.delete(item)
+        session.commit()
+    if image_url != storage.PLACEHOLDER_URL:
+        storage.delete_upload(uploads_dir, image_url)
+
+
 def _store_image(uploads_dir: Path, image: tuple[str, bytes] | None) -> str:
     # Un archivo de 0 bytes se trata como sin imagen, sea cual sea su extension.
     if image is None or not image[1]:

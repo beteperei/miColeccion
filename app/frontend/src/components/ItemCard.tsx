@@ -1,7 +1,15 @@
 import type { Item } from "../items/api";
 import { formatMoney } from "../items/format";
 
-export default function ItemCard({ item }: { item: Item }) {
+interface ItemCardProps {
+  item: Item;
+  onEdit: () => void;
+  onDelete: () => void;
+}
+
+const ACTION = "rounded border px-3 py-1 text-sm font-medium";
+
+export default function ItemCard({ item, onEdit, onDelete }: ItemCardProps) {
   return (
     <li
       data-testid={`private-item-card-${item.id}`}
@@ -21,6 +29,24 @@ export default function ItemCard({ item }: { item: Item }) {
         >
           {item.is_public ? "Público" : "Privado"}
         </span>
+        <div className="flex gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onEdit}
+            data-testid={`btn-edit-item-${item.id}`}
+            className={`${ACTION} border-gray-300 bg-white text-gray-700 hover:bg-gray-100`}
+          >
+            Editar
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            data-testid={`btn-delete-item-${item.id}`}
+            className={`${ACTION} border-red-300 bg-white text-red-700 hover:bg-red-50`}
+          >
+            Eliminar
+          </button>
+        </div>
       </div>
     </li>
   );

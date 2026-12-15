@@ -1,5 +1,5 @@
 import { type FormEvent, useRef, useState } from "react";
-import { CATEGORIES, createItem } from "../items/api";
+import { CATEGORIES, type Item, saveItem } from "../items/api";
 
 // Las mismas reglas del backend, aplicadas al elegir el archivo.
 const ALLOWED_IMAGE = /\.(jpe?g|png|webp)$/i;
@@ -8,18 +8,31 @@ const CONTROL = "mt-1 block w-full rounded border border-gray-300 px-3 py-2 text
 const LABEL = "block text-sm font-medium text-gray-700";
 
 interface ItemModalProps {
+  /** Con un item el formulario edita; sin el, crea. */
+  item?: Item;
   onClose: () => void;
   onSaved: () => void;
   onUnauthorized: () => void;
+  /** Al guardar con cantidad 0 en la edicion: el padre pide confirmar el borrado. */
+  onZeroQuantity?: () => void;
+  /** El item ya no existe o no es del usuario: el padre recarga la lista. */
+  onStale?: () => void;
 }
 
-export default function ItemModal({ onClose, onSaved, onUnauthorized }: ItemModalProps) {
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState("");
-  const [description, setDescription] = useState("");
-  const [price, setPrice] = useState("");
-  const [quantity, setQuantity] = useState("1");
-  const [isPublic, setIsPublic] = useState(false);
+export default function ItemModal({
+  item,
+  onClose,
+  onSaved,
+  onUnauthorized,
+  onZeroQuantity,
+  onStale,
+}: ItemModalProps) {
+  const [name, setName] = useState(item?.name ?? "");
+  const [category, setCategory] = useState(item?.category ?? "");
+  const [description, setDescription] = useState(item?.description ?? "");
+  const [price, setPrice] = useState(item ? item.cost_price.toFixed(2) : "");
+  const [quantity, setQuantity] = useState(item ? String(item.quantity) : "1");
+  const [isPublic, setIsPublic] = useState(item?.is_public ?? false);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const imageInput = useRef<HTMLInputElement>(null);
@@ -37,6 +50,7 @@ export default function ItemModal({ onClose, onSaved, onUnauthorized }: ItemModa
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setError("");
+    if (item && quantity.trim() === "0") return onZeroQuantity?.();
     setSending(true);
 
     const data = new FormData();
@@ -49,10 +63,11 @@ export default function ItemModal({ onClose, onSaved, onUnauthorized }: ItemModa
     const image = imageInput.current?.files?.[0];
     if (image) data.append("image", image);
 
-    const result = await createItem(data);
+    const result = await saveItem(data, item?.id);
     if (result.status === "saved") return onSaved();
     if (result.status === "unauthorized") return onUnauthorized();
     setError(result.message);
+    if (result.stale) onStale?.();
     setSending(false);
   }
 
@@ -66,7 +81,7 @@ export default function ItemModal({ onClose, onSaved, onUnauthorized }: ItemModa
           className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg"
         >
           <h2 id="item-modal-title" className="mb-4 text-xl font-bold text-gray-900">
-            Nuevo ítem
+            {item ? "Editar ítem" : "Nuevo ítem"}
           </h2>
           {/* noValidate y campos de texto para numeros: solo valida el backend. */}
           <form noValidate onSubmit={handleSubmit} className="space-y-4">

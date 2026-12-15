@@ -17,24 +17,29 @@ const FIELD_NAMES = {
 
 export const SERVER_FAILURE = "No se pudo completar la solicitud. Inténtalo de nuevo";
 
-export type CreateItemResult =
+export type SaveItemResult =
   | { status: "saved" }
   | { status: "unauthorized" }
-  | { status: "error"; message: string };
+  // `stale`: el item ya no existe o no es del usuario; la lista debe recargarse.
+  | { status: "error"; message: string; stale?: boolean };
 
-export async function createItem(data: FormData): Promise<CreateItemResult> {
+/** Crea un item (POST) o, con `id`, lo actualiza (PUT). */
+export async function saveItem(data: FormData, id?: number): Promise<SaveItemResult> {
   try {
-    const response = await fetch("/api/items", {
-      method: "POST",
+    const response = await fetch(id === undefined ? "/api/items" : `/api/items/${id}`, {
+      method: id === undefined ? "POST" : "PUT",
       headers: { Authorization: `Bearer ${getToken() ?? ""}` },
       body: data,
     });
-    if (response.status === 201) return { status: "saved" };
+    if (response.status === (id === undefined ? 201 : 200)) return { status: "saved" };
     if (response.status === 401) return { status: "unauthorized" };
 
     const body = await response.json();
     if (response.status === 400 && typeof body.detail === "string") {
       return { status: "error", message: body.detail };
+    }
+    if ((response.status === 403 || response.status === 404) && typeof body.detail === "string") {
+      return { status: "error", message: body.detail, stale: true };
     }
     if (response.status === 422) {
       const invalid = (body.detail as { loc: unknown[] }[]).map((error) => error.loc.at(-1));
@@ -47,10 +52,34 @@ export async function createItem(data: FormData): Promise<CreateItemResult> {
   return { status: "error", message: SERVER_FAILURE };
 }
 
+export type DeleteItemResult =
+  | { status: "deleted" }
+  | { status: "unauthorized" }
+  | { status: "error"; message: string };
+
+export async function deleteItem(id: number): Promise<DeleteItemResult> {
+  try {
+    const response = await fetch(`/api/items/${id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${getToken() ?? ""}` },
+    });
+    if (response.status === 204) return { status: "deleted" };
+    if (response.status === 401) return { status: "unauthorized" };
+    if (response.status === 403 || response.status === 404) {
+      const body = await response.json();
+      if (typeof body.detail === "string") return { status: "error", message: body.detail };
+    }
+  } catch {
+    // Sin conexion o respuesta que no es JSON.
+  }
+  return { status: "error", message: SERVER_FAILURE };
+}
+
 export interface Item {
   id: number;
   name: string;
   category: string;
+  description: string | null;
   cost_price: number;
   quantity: number;
   is_public: boolean;

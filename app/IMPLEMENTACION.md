@@ -16,6 +16,10 @@
 | HU-RF03-03 | Implementada | CA-01 a CA-12 | |
 | HU-RF03-04 | Implementada | CA-01 a CA-15 | |
 | HU-RF03-05 | Implementada | CA-01 a CA-08 | |
+| HU-RF04-01 | Implementada | CA-01 a CA-20 | Pruebas de backend |
+| HU-RF04-02 | Implementada | CA-01 a CA-09 | Pruebas de backend |
+| HU-RF04-03 | Implementada | CA-01 a CA-15, CA-17 | Playwright (scripts desechables). CA-16: filtros y tamaño comprobados; la página activa se conserva por construcción (se recarga con el mismo estado), sin una prueba con varias páginas |
+| HU-RF04-04 | Implementada | CA-01 a CA-09 | Playwright (scripts desechables). CA-10: igual que HU-RF04-03 CA-16 |
 
 ## Decisiones
 
@@ -65,11 +69,21 @@
 | D-42 | HU-RF03-04 CA-03 | `btn-view-showcase` solo navega a `/showcase/{username}`, que queda en blanco hasta RF-05 | Decisión del usuario |
 | D-43 | HU-RF03-04 CA-10 | Ante un error se ocultan métricas y tarjetas; los filtros siguen visibles y cambiarlos reintenta | No mostrar datos desfasados junto al error |
 | D-44 | HU-RF03-04 | "Anterior" y "Siguiente" se deshabilitan mientras se carga | Evita pedir una página inexistente con dos clics seguidos |
+| D-45 | RF-04 | RF-04 se implementa antes que RF-06 | Instrucción del usuario, como con RF-03 |
+| D-46 | HU-RF04-01 | El orden de errores se aplica con una dependencia (`owned_item_id`) que corre antes de validar el formulario: 401, 422 del id, 404, 403, 422 del cuerpo y 400 de la imagen | Es el orden de OBS-03; FastAPI valida el cuerpo después de resolver las dependencias |
+| D-47 | HU-RF04-01 | El `id` admite de 1 a 2 147 483 647; un valor mayor responde `422` | Un id mayor desbordaría el entero de PostgreSQL y daría `500` |
+| D-48 | HU-RF04-01 | PUT lee el formulario crudo para distinguir un campo vacío de uno no enviado: `description` vacía pasa a `null`, `quantity` vacía da `422`; el resto de campos vacíos (incluido `is_public`) cuenta como no enviado | OBS-12 y D-25 |
+| D-49 | HU-RF04-01, HU-RF04-02 | Al reemplazar o eliminar, el archivo anterior se borra después de confirmar la base de datos; si la base falla se borra el archivo nuevo. El ítem se bloquea con `SELECT ... FOR UPDATE` durante el cambio | Nunca queda un ítem apuntando a un archivo borrado ni dos solicitudes borrando el mismo archivo |
+| D-50 | HU-RF04-03 | El formulario de edición es `ItemModal` con la prop `item`; título "Editar ítem", precio con dos decimales y envía todos los campos (la descripción vacía se envía para vaciarla) | Reutiliza los `data-testid` `item-*` y no duplica el formulario |
+| D-51 | HU-RF04-03 | Con cantidad `0` (se ignoran espacios en los extremos) la interfaz abre `confirm-delete-modal` encima del formulario y no envía nada; `00` se envía y recibe `422` "Revisa el campo cantidad" | El requerimiento dice "si se indica 0"; el resto de valores los valida el backend |
+| D-52 | HU-RF04-03 | Si el borrado pedido desde la edición falla (404, 403, 500) se cierran ambos modales, se muestra el error en `dashboard-error-msg` y se recarga la lista | Las historias solo definen este caso para el borrado desde la tarjeta (OBS-13); se aplica la misma regla |
+| D-53 | HU-RF04-04 | El dashboard retrocede de página con un efecto: si la página mostrada queda vacía y hay resultados, pide la última existente | Cubre eliminar el último ítem de una página y también una página vaciada desde otra sesión |
+| D-54 | HU-RF04-03, HU-RF04-04 | Los mensajes `item-success-msg`, `item-error-msg` y `dashboard-error-msg` se limpian al abrir cualquier modal | Evita mensajes de una acción anterior |
 
 ## Pendiente para otros requerimientos
 
 - **QA, pruebas de RF-01:** TC-RF01-01-019 y TC-RF01-02-013 cuentan todas las peticiones a `/api/` tras el doble clic; desde RF-03 el dashboard hace `GET /api/items` al cargar y fallan. Se envía un solo `POST`: los casos deben contar solo ese.
 - **RF-06:** reutilizar `User`, `Item` (`backend/app/models.py`) y `hash_password` (`app/auth/security.py`) en el `seed`. El `reset` debe truncar `items` y `users` juntas.
 - **RF-05:** la vitrina de un usuario inactivo responde `404` (OBS-46).
-- **RF-04:** proteger los endpoints con `current_user` (`app/auth/dependencies.py`). Al eliminar el último ítem de una página, el dashboard debe retroceder a la anterior.
+- **RF-06:** los casos de RF-04 que necesiten datos por `POST /api/test/reset` o `/seed` no se pueden ejecutar hasta que llegue RF-06; hasta entonces usar la API de registro y `POST /api/items`.
 - **Mantenimiento:** Starlette marca como obsoleto el uso de `httpx` en su `TestClient` (propone `httpx2`). Las pruebas pasan; revisarlo al actualizar dependencias.

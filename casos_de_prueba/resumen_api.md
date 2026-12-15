@@ -142,3 +142,20 @@ Los IDs se abrevian: `01-001` es `TC-API-RF03-01-001`.
 
 ### Definiciones del usuario (aún no registradas en el requerimiento)
 - `page=` o `limit=` vacíos responden 422 (01-014).
+
+## RF-04: Edición y eliminación de ítems
+
+Casos en `casos_de_prueba/rf_04_edici_n_y_eliminaci_n_de_tems/api/`. Los escenarios con tabla `Ejemplos` son un solo caso. Todos los CA de HU-RF04-01 (CA-01 a CA-20) y HU-RF04-02 (CA-01 a CA-09) tienen caso.
+
+| Historia | Criterio | Casos |
+|----------|----------|-------|
+| HU-RF04-01 | CA-01 a CA-20 | 01-001 a 01-020, en el mismo orden (CA-16 = 01-016, CA-15 = 01-015) |
+| HU-RF04-01 | CA-04 (placeholder) | 01-021 |
+| HU-RF04-02 | CA-01 a CA-09 | 02-001 a 02-009 |
+| HU-RF04-02 | CA-07 (placeholder) | 02-010 |
+
+### Fuera del nivel de API
+- HU-RF04-03 y HU-RF04-04: criterios de interfaz.
+
+### Pendientes
+- Ninguno `@pendiente`. Sin `POST /api/test/reset` (RF-06) los datos se reinician por SQL (`ALLOW_DB_TRUNCATE=1`).
