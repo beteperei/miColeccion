@@ -20,6 +20,10 @@
 | HU-RF04-02 | Implementada | CA-01 a CA-09 | Pruebas de backend |
 | HU-RF04-03 | Implementada | CA-01 a CA-15, CA-17 | Playwright (scripts desechables). CA-16: filtros y tamaño comprobados; la página activa se conserva por construcción (se recarga con el mismo estado), sin una prueba con varias páginas |
 | HU-RF04-04 | Implementada | CA-01 a CA-09 | Playwright (scripts desechables). CA-10: igual que HU-RF04-03 CA-16 |
+| HU-RF06-01 | Implementada | CA-01 a CA-08 | Pruebas de backend |
+| HU-RF06-02 | Implementada | CA-01 a CA-14 | Pruebas de backend; 10 000 ítems en 0,3 s contra la app |
+| HU-RF06-03 | Implementada | CA-01 a CA-04 | CA-04 comprobado también deteniendo el contenedor `db` |
+| HU-RF06-04 | Implementada | CA-01 a CA-07 | CA-02 comprobado también con la app en `ENV=production` |
 
 ## Decisiones
 
@@ -98,3 +102,8 @@
 - **RF-05:** implementado. Falta la prueba de carga (HU-RF05-04), que necesita `POST /api/test/seed` de RF-06.
 - **RF-06:** los casos de RF-04 que necesiten datos por `POST /api/test/reset` o `/seed` no se pueden ejecutar hasta que llegue RF-06; hasta entonces usar la API de registro y `POST /api/items`.
 - **Mantenimiento:** Starlette marca como obsoleto el uso de `httpx` en su `TestClient` (propone `httpx2`). Las pruebas pasan; revisarlo al actualizar dependencias.
+| D-53 | RF-06 | RF-06 se implementa después de RF-01 a RF-05; no crea tablas | Instrucción del usuario. Cumple D-12 y D-19 |
+| D-54 | HU-RF06-04 | Las rutas `/api/test/*` solo se registran si `ENV` es exactamente `development` o `test`; `/api/health` siempre | Un valor vacío, `staging` o `Production` da el 404 por defecto de FastAPI. En `development`/`test` aparecen en `/docs` |
+| D-55 | HU-RF06-01 | `reset` usa `TRUNCATE items, users RESTART IDENTITY CASCADE` y borra los archivos de `/uploads` salvo `placeholder.png` | Los tokens previos dejan de valer porque el usuario ya no existe (401) |
+| D-56 | HU-RF06-02 | `seed` guarda usuario e ítems en una transacción con un `INSERT` en lote; `created_at` = hora de la petición + `n` milisegundos | Garantiza `created_at` estrictamente creciente. Un conflicto simultáneo de `username` también da `400` |
+| D-57 | HU-RF06-03 | `health` ejecuta `SELECT 1`; cualquier error de conexión da `503` | Cumple OBS-05 |

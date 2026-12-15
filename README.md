@@ -2,7 +2,7 @@
 
 Aplicación web full-stack para gestionar inventarios de colecciones con vitrina pública, diseñada bajo *Design for Testability* para pruebas de UI, API, carga e IA.
 
-> **Estado del proyecto:** en desarrollo. El registro e inicio de sesión (RF-01) y el registro de ítems con imagen (RF-02) están completados; la base de la aplicación (RNF-01), el dashboard (RF-03) y la edición y eliminación de ítems (RF-04) y la vitrina pública (RF-05) están listos para pruebas.
+> **Estado del proyecto:** en desarrollo. El registro e inicio de sesión (RF-01) y el registro de ítems con imagen (RF-02) están completados; la base de la aplicación (RNF-01), el dashboard (RF-03) y la edición y eliminación de ítems (RF-04), la vitrina pública (RF-05) y los endpoints de soporte para QA (RF-06) están listos para pruebas.
 
 ## Funcionalidades previstas
 
@@ -17,7 +17,7 @@ Aplicación web full-stack para gestionar inventarios de colecciones con vitrina
 | ID | Requerimiento | Estado |
 |----|---------------|--------|
 | RNF-01 | [Arquitectura, infraestructura y calidad](requerimientos/rnf_01_arquitectura_infraestructura_y_calidad.md) | Listo para pruebas |
-| RF-06 | [Endpoints de soporte para automatización QA](requerimientos/rf_06_endpoints_de_soporte_para_automatizaci_n_qa.md) | Pendiente |
+| RF-06 | [Endpoints de soporte para automatización QA](requerimientos/rf_06_endpoints_de_soporte_para_automatizaci_n_qa.md) | Listo para pruebas |
 | RF-01 | [Registro y autenticación de usuarios](requerimientos/rf_01_registro_y_autenticaci_n_de_usuarios.md) | Completada |
 | RF-02 | [Creación de ítems y subida de imágenes](requerimientos/rf_02_creaci_n_de_tems_y_subida_de_im_genes.md) | Completada |
 | RF-03 | [Dashboard privado, métricas y filtros](requerimientos/rf_03_dashboard_privado_m_tricas_y_filtros.md) | Listo para pruebas |
@@ -103,6 +103,7 @@ Una prueba fallida deja el requerimiento y las historias afectadas en `Bloqueada
 | RF-02 | Registro de ítems con precio, cantidad, visibilidad y foto opcional, desde `/dashboard` o con `POST /api/items`. Completada. |
 | RF-03 | Dashboard en `/dashboard` y `GET /api/items`: métricas, tarjetas de los ítems propios, búsqueda por nombre, filtro por categoría y paginación. Listo para pruebas. |
 | RF-04 | Edición de ítems (datos, privacidad y foto) y eliminación con confirmación, desde las tarjetas de `/dashboard` o con `PUT` y `DELETE /api/items/{id}`; solo el propietario puede modificarlos (`403` en otro caso). Listo para pruebas. |
-| RF-05 | Vitrina pública en `/showcase/{username}` y `GET /api/showcase/{username}` (sin sesión, solo ítems públicos, sin `cost_price`, paginada), con un interruptor en `/dashboard` para mostrar u ocultar la cantidad (`GET` y `PUT /api/me/showcase-settings`). Listo para pruebas; la prueba de carga (HU-RF05-04) espera a RF-06. |
+| RF-05 | Vitrina pública en `/showcase/{username}` y `GET /api/showcase/{username}` (sin sesión, solo ítems públicos, sin `cost_price`, paginada), con un interruptor en `/dashboard` para mostrar u ocultar la cantidad (`GET` y `PUT /api/me/showcase-settings`). Listo para pruebas. |
+| RF-06 | `POST /api/test/reset`, `POST /api/test/seed` (solo con `ENV` `development` o `test`; `404` en otro caso) y `GET /api/health` (todos los entornos). Listo para pruebas; desbloquea las pruebas de carga de RF-05. |
 
 Cómo ejecutar y probar la aplicación: [app/README.md](app/README.md).

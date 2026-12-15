@@ -15,6 +15,9 @@ from app.errors import validation_error_handler
 from app.items.router import router as items_router
 from app.showcase.router import router as showcase_router
 from app.storage import prepare_uploads
+from app.support.router import health_router, test_router
+
+SUPPORT_ENVS = {"development", "test"}
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -44,6 +47,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router)
     app.include_router(items_router)
     app.include_router(showcase_router)
+    app.include_router(health_router)
+    # Solo existen en development y test; en otro entorno responden el 404 por defecto.
+    if settings.env in SUPPORT_ENVS:
+        app.include_router(test_router)
     # La carpeta se crea en el arranque (lifespan), por eso check_dir=False.
     app.mount(
         "/static",

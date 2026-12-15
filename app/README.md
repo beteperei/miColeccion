@@ -9,9 +9,10 @@
 | RF-02 | Creación de ítems y subida de imágenes | Completada | HU-RF02-01, HU-RF02-02, HU-RF02-03 |
 | RF-03 | Dashboard privado, métricas y filtros | Listo para pruebas | HU-RF03-01 a HU-RF03-05 |
 | RF-04 | Edición y eliminación de ítems | Listo para pruebas | HU-RF04-01 a HU-RF04-04 |
-| RF-05 | Vitrina pública (Showcase) | Listo para pruebas | HU-RF05-01 a HU-RF05-04 (la carga espera a RF-06) |
+| RF-05 | Vitrina pública (Showcase) | Listo para pruebas | HU-RF05-01 a HU-RF05-04 |
+| RF-06 | Endpoints de soporte para automatización QA | Listo para pruebas | HU-RF06-01 a HU-RF06-04 |
 
-Los endpoints de soporte para QA (`/api/test/reset`, `/api/test/seed` y `/api/health`) llegan con RF-06. El detalle de la implementación está en [IMPLEMENTACION.md](IMPLEMENTACION.md).
+Los endpoints de soporte para QA están descritos en la sección «Endpoints de soporte para QA». El detalle de la implementación está en [IMPLEMENTACION.md](IMPLEMENTACION.md).
 
 ## Requisitos
 
@@ -176,4 +177,20 @@ services:
 
 ```bash
 docker compose -f docker-compose.yml -f /ruta/a/db-unhealthy.yml up --build -d
+```
+
+## Endpoints de soporte para QA (RF-06)
+
+| Endpoint | Entornos | Respuestas |
+|----------|----------|------------|
+| `POST /api/test/reset` | solo `ENV=development` o `test` | `200 {"status": "reset_complete"}`. Borra todos los usuarios e ítems, reinicia los IDs y elimina los archivos de `/uploads` salvo `placeholder.png` |
+| `POST /api/test/seed?username=qa_collector&items=100` | solo `ENV=development` o `test` | `201` con `username`, `email` (`<username>@example.com`), `password` (`TestPassword123!`) e `items_created`; `400` si el usuario existe; `422` si `username` o `items` (0 a 10000) son inválidos |
+| `GET /api/health` | todos | `200 {"status": "ok", "database": "connected"}` o `503 {"status": "error", "database": "disconnected"}` |
+
+No requieren token. Con cualquier otro valor de `ENV` (por ejemplo `production` o `staging`), `reset` y `seed` responden `404 {"detail": "Not Found"}`.
+
+```bash
+curl -X POST http://localhost:5173/api/test/reset
+curl -X POST "http://localhost:5173/api/test/seed?username=qa_collector&items=100"
+curl http://localhost:5173/api/health
 ```
