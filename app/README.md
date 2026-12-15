@@ -9,6 +9,7 @@
 | RF-02 | Creación de ítems y subida de imágenes | Completada | HU-RF02-01, HU-RF02-02, HU-RF02-03 |
 | RF-03 | Dashboard privado, métricas y filtros | Listo para pruebas | HU-RF03-01 a HU-RF03-05 |
 | RF-04 | Edición y eliminación de ítems | Listo para pruebas | HU-RF04-01 a HU-RF04-04 |
+| RF-05 | Vitrina pública (Showcase) | Listo para pruebas | HU-RF05-01 a HU-RF05-04 (la carga espera a RF-06) |
 
 Los endpoints de soporte para QA (`/api/test/reset`, `/api/test/seed` y `/api/health`) llegan con RF-06. El detalle de la implementación está en [IMPLEMENTACION.md](IMPLEMENTACION.md).
 
@@ -97,7 +98,7 @@ curl -i http://localhost:8000/api/items -H "Authorization: Bearer $TOKEN" \
 
 ## Dashboard e inventario
 
-`/dashboard` muestra el total de piezas, la inversión total y las tarjetas de los ítems propios, con búsqueda por nombre, filtro por categoría y páginas de 5, 10, 25 o 50. "Ver mi vitrina" lleva a `/showcase/{username}`, en blanco hasta RF-05.
+`/dashboard` muestra el total de piezas, la inversión total y las tarjetas de los ítems propios, con búsqueda por nombre, filtro por categoría y páginas de 5, 10, 25 o 50. "Ver mi vitrina" lleva a `/showcase/{username}` (ver Vitrina pública).
 
 | Endpoint | Parámetros opcionales | Respuestas |
 |----------|-----------------------|------------|
@@ -124,6 +125,24 @@ curl -X DELETE http://localhost:8000/api/items/7 -H "Authorization: Bearer $TOKE
 ```
 
 Sin `image` se conserva la foto anterior (no se puede volver al placeholder). Al reemplazar o eliminar, el archivo anterior se borra de `/uploads`, salvo el placeholder. `quantity` 0 en PUT responde `422`.
+
+## Vitrina pública
+
+`/showcase/{username}` se abre sin sesión y muestra en cuadrícula los ítems con `is_public = true` (foto, nombre, categoría, descripción y, si el dueño lo permite, "Cantidad: N"), de 50 en 50, con "Anterior" y "Siguiente" si hay 2 o más páginas. No muestra `cost_price`. Un usuario inexistente o inactivo muestra "Vitrina no encontrada". En `/dashboard`, junto a "Ver mi vitrina", un interruptor (`showcase-quantity-toggle`) decide si la vitrina muestra la cantidad (por defecto sí).
+
+| Endpoint | Parámetros / cuerpo | Respuestas |
+|----------|---------------------|------------|
+| `GET /api/showcase/{username}` (público) | `page` (1), `limit` (1 a 100; 50) | `200`, `404` `{"detail": "Vitrina no encontrada"}`, `422` |
+| `GET /api/me/showcase-settings` (con `Authorization`) | | `200 {"show_quantity": true}`, `401` |
+| `PUT /api/me/showcase-settings` (con `Authorization`) | JSON `{"show_quantity": true\|false}` | `200`, `401`, `422` |
+
+```bash
+curl "http://localhost:8000/api/showcase/ana_01?page=1&limit=50"
+curl -X PUT http://localhost:8000/api/me/showcase-settings -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"show_quantity": false}'
+```
+
+Orden: más reciente primero (desempate por `id` descendente). El `username` de la ruta ignora mayúsculas y espacios de los extremos; un formato inválido da `404`. No hace falta migrar la base: `show_quantity` ya existe desde RF-02.
 
 ## Pruebas del backend
 

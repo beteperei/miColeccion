@@ -4,6 +4,7 @@ import { clearToken, getUsername } from "../auth/session";
 import DeleteConfirmModal from "../components/DeleteConfirmModal";
 import ItemCard from "../components/ItemCard";
 import ItemModal from "../components/ItemModal";
+import ShowcaseSettings from "../components/ShowcaseSettings";
 import {
   CATEGORIES,
   deleteItem,
@@ -120,6 +121,7 @@ export default function Dashboard() {
           </button>
         </div>
       </header>
+      <ShowcaseSettings onUnauthorized={logout} />
 
       <section className="mx-auto mt-6 max-w-5xl space-y-4">
         <button

@@ -3,6 +3,7 @@ import { GuestOnly, RequireSession } from "./auth/guards";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Showcase from "./pages/Showcase";
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
         path="/dashboard"
         element={<RequireSession><Dashboard /></RequireSession>}
       />
+      <Route path="/showcase/:username" element={<Showcase />} />
     </Routes>
   );
 }

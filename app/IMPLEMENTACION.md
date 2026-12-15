@@ -79,11 +79,22 @@
 | D-52 | HU-RF04-03 | Si el borrado pedido desde la edición falla (404, 403, 500) se cierran ambos modales, se muestra el error en `dashboard-error-msg` y se recarga la lista | Las historias solo definen este caso para el borrado desde la tarjeta (OBS-13); se aplica la misma regla |
 | D-53 | HU-RF04-04 | El dashboard retrocede de página con un efecto: si la página mostrada queda vacía y hay resultados, pide la última existente | Cubre eliminar el último ítem de una página y también una página vaciada desde otra sesión |
 | D-54 | HU-RF04-03, HU-RF04-04 | Los mensajes `item-success-msg`, `item-error-msg` y `dashboard-error-msg` se limpian al abrir cualquier modal | Evita mensajes de una acción anterior |
+| D-55 | RF-05 | RF-05 se implementa antes que RF-06 | Instrucción del usuario, como con RF-03 y RF-04. La carga (HU-RF05-04) y los casos que usen `reset`/`seed` esperan a RF-06 |
+| D-56 | HU-RF05-01 | `page` y `limit` se validan como texto de solo dígitos (`limit` de 1 a 100); `1.0`, `+5` o vacío dan `422`. La vitrina no repite `page` ni `limit` en la respuesta | Coherente con D-39 y OBS-04 |
+| D-57 | HU-RF05-01 | El `username` de la ruta se normaliza con la misma función de RF-01; si no es válido responde `404` y no `422` | OBS-06 |
+| D-58 | HU-RF05-01 | La respuesta usa dos modelos de ítem (con y sin `quantity`) en vez de `exclude_none` | `exclude_none` también quitaría `description: null`, que debe seguir presente |
+| D-59 | HU-RF05-01 | Una página fuera de rango no consulta la base (misma guarda que RF-03) | Un `page` enorme desbordaría el OFFSET y daría `500` |
+| D-60 | HU-RF05-02 | `PUT /api/me/showcase-settings` usa `StrictBool`: `"si"`, `2`, `null` o `{}` dan `422` | CA-09; pydantic en modo normal aceptaría `"true"` o `1` |
+| D-61 | HU-RF05-02 | El interruptor es un checkbox que se deshabilita mientras carga su valor y mientras guarda; ante error vuelve al valor anterior y muestra `showcase-settings-error-msg`; ante `401` borra el token y va a `/login`. Si no se puede leer el valor inicial, muestra el mismo error | CA-11 a CA-13; evita dos cambios simultáneos |
+| D-62 | HU-RF05-03 | La vitrina es una ruta pública sin guardas. Muestra como encabezado el `username` devuelto por la API (normalizado), así `/showcase/ANA_01` muestra `ana_01`. En no encontrado o error no hay encabezado | CA-15; no se conoce un username válido si la API no lo confirma |
+| D-63 | HU-RF05-03 | La descripción se muestra completa, conservando saltos de línea (`whitespace-pre-line`), y la tarjeta usa `overflow-wrap:anywhere` | OBS-08; evita desbordamientos con textos largos |
+| D-64 | HU-RF05-03 | Con `total_public_items` 0 se muestra el estado vacío; la paginación aparece solo con más de 50 ítems públicos. Al cambiar de página se muestra "Cargando..." y se ocultan las tarjetas anteriores | CA-06, CA-10 |
+| D-65 | HU-RF05-04 | Verificación básica de rendimiento sin RF-06: 500 peticiones con 50 hilos simultáneos y sin pausa a `?page=1&limit=100` con un usuario de 120 ítems públicos dieron p95 158 ms, máximo 251 ms, 0 errores. No sustituye la prueba k6 | RF-06 aún no existe |
 
 ## Pendiente para otros requerimientos
 
 - **QA, pruebas de RF-01:** TC-RF01-01-019 y TC-RF01-02-013 cuentan todas las peticiones a `/api/` tras el doble clic; desde RF-03 el dashboard hace `GET /api/items` al cargar y fallan. Se envía un solo `POST`: los casos deben contar solo ese.
 - **RF-06:** reutilizar `User`, `Item` (`backend/app/models.py`) y `hash_password` (`app/auth/security.py`) en el `seed`. El `reset` debe truncar `items` y `users` juntas.
-- **RF-05:** la vitrina de un usuario inactivo responde `404` (OBS-46).
+- **RF-05:** implementado. Falta la prueba de carga (HU-RF05-04), que necesita `POST /api/test/seed` de RF-06.
 - **RF-06:** los casos de RF-04 que necesiten datos por `POST /api/test/reset` o `/seed` no se pueden ejecutar hasta que llegue RF-06; hasta entonces usar la API de registro y `POST /api/items`.
 - **Mantenimiento:** Starlette marca como obsoleto el uso de `httpx` en su `TestClient` (propone `httpx2`). Las pruebas pasan; revisarlo al actualizar dependencias.
