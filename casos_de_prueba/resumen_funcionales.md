@@ -267,6 +267,12 @@ Ninguno.
 - HU-RF05-01 no tiene interfaz de usuario propia: `GET /api/showcase/{username}` (campos exactos de la respuesta, ausencia de `cost_price`, 404, paginación, valores de `page` y `limit`, orden, normalización del `username`) se verifica en las pruebas de API; sus efectos visibles se cubren desde HU-RF05-03.
 - HU-RF05-04 es de rendimiento y se verifica en las pruebas de carga. Requiere RF-06 (`seed`) implementado antes de automatizarlas.
 
+### HU-RF06-01, HU-RF06-02, HU-RF06-03 y HU-RF06-04 (RF-06)
+
+- Las 4 historias de RF-06 no tienen interfaz de usuario: son endpoints de soporte (`POST /api/test/reset`, `POST /api/test/seed`, `GET /api/health`) y no tienen ruta UI ni `data-testid`. No tienen casos funcionales; sus criterios de aceptación (HU-RF06-01: 8, HU-RF06-02: 14, HU-RF06-03: 4, HU-RF06-04: 7) se verifican en las pruebas de API (`/qa-crear-pruebas-api`).
+- HU-RF06-02 también es insumo de las pruebas de carga de RF-05 (HU-RF05-04).
+- Sin escenarios `@pendiente`: las observaciones OBS-01 a OBS-07 de RF-06 están resueltas.
+
 ### Cubierto solo en parte desde la interfaz
 
 - HU-RF05-02/CA-01 a CA-03: el cuerpo de `GET` y `PUT /api/me/showcase-settings` se verifica en las pruebas de API; la interfaz cubre el valor del interruptor.
