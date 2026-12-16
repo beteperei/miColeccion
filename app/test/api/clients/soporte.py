@@ -29,3 +29,18 @@ def reset(client: httpx.Client) -> None:
             "define ALLOW_DB_TRUNCATE=1."
         )
     db.truncate_users()
+
+
+# --- Endpoints de soporte (RF-06) ---
+
+def reset_raw(client: httpx.Client) -> httpx.Response:
+    return client.post("/api/test/reset")
+
+
+def seed(client: httpx.Client, query: str = None) -> httpx.Response:
+    """POST /api/test/seed. `query` es una cadena ya codificada; None no envia parametros."""
+    return client.post("/api/test/seed" + (f"?{query}" if query is not None else ""))
+
+
+def health(client: httpx.Client) -> httpx.Response:
+    return client.get("/api/health")

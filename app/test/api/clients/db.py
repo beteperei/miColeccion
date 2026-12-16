@@ -99,3 +99,27 @@ def show_quantity(username: str) -> bool:
     """Valor guardado de show_quantity, para comprobar que un rechazo no lo cambió."""
     name = username.replace("'", "''")
     return _psql(f"select show_quantity from users where username = '{name}'") == "t"
+
+
+# --- Backends temporales con otro ENV (RF-06) ---
+
+def start_backend(name: str, port: int, env: dict, unset: tuple = ()) -> None:
+    """Inicia un backend extra de Compose (misma base y /uploads) publicado en `port`."""
+    command = "uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000"
+    prefix = "".join(f"unset {var}; " for var in unset)
+    args = ["run", "-d", "--no-deps", "--name", name, "-p", f"{port}:8000"]
+    for key, value in env.items():
+        args += ["-e", f"{key}={value}"]
+    _compose(*args, "--entrypoint", "sh", "backend", "-c", f"{prefix}exec {command}")
+
+
+def stop_backend(name: str) -> None:
+    subprocess.run(["docker", "rm", "-f", name], capture_output=True, text=True, timeout=60)
+
+
+def stop_db() -> None:
+    _compose("stop", "db")
+
+
+def start_db() -> None:
+    _compose("start", "db")

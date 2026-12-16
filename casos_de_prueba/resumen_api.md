@@ -175,3 +175,21 @@ Casos en `casos_de_prueba/rf_05_vitrina_p_blica_showcase/api/`. Los escenarios c
 
 ### Pendientes
 - Ninguno `@pendiente`. Sin `POST /api/test/reset` ni `/seed` (RF-06) los datos se reinician por SQL (`ALLOW_DB_TRUNCATE=1`) y los 120 ítems se crean con `POST /api/items`.
+
+## RF-06: Endpoints de soporte para automatización QA
+
+Casos en `casos_de_prueba/rf_06_endpoints_de_soporte_para_automatizaci_n_qa/api/`. Los escenarios con tabla `Ejemplos` son un solo caso. Todos los CA de las cuatro historias tienen caso.
+
+| Historia | Criterio | Casos |
+|----------|----------|-------|
+| HU-RF06-01 | CA-01 a CA-08 | 01-001 a 01-008, en el mismo orden |
+| HU-RF06-02 | CA-01 a CA-14 | 02-001 a 02-014, en el mismo orden |
+| HU-RF06-03 | CA-01 a CA-04 | 03-001 a 03-004, en el mismo orden |
+| HU-RF06-04 | CA-01 a CA-07 | 04-001 a 04-007, en el mismo orden |
+
+### Condiciones de ejecución
+- Los criterios que requieren otro `ENV` (HU-RF06-03 CA-02, HU-RF06-04 todos) se prueban contra un backend temporal de Compose (`docker compose run`, misma base y `/uploads`), que se elimina al terminar.
+- HU-RF06-03 CA-04 detiene el servicio `db` de Compose y lo vuelve a iniciar; no ejecutar en paralelo con otras pruebas.
+
+### Pendientes
+- Ninguno `@pendiente`.
