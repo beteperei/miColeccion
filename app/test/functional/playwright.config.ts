@@ -26,7 +26,8 @@ export default defineConfig({
     {
       name: 'chromium-movil',
       // Los casos @viewport fijan su propia ventana: se ejecutan una sola vez.
-      grepInvert: /@viewport/,
+      // Los casos de regresión @solo-escritorio (no @smoke) corren solo en 1920x1080.
+      grepInvert: /@viewport|@solo-escritorio/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 375, height: 812 } },
     },
   ],
